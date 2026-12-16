@@ -27,14 +27,48 @@
   </header>
 
   <p class="section-label">Watch</p>
-  <div class="video-embed">
+  <div class="video-embed video-embed-list">
     <iframe
       src="https://www.youtube.com/embed/eGpmJFs29zI"
-      title="Floppy Disko at Ice House Radio - June 26th 2026"
+      name="yt-player"
+      title="Floppy Disko video player"
       frameborder="0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowfullscreen>
     </iframe>
+  </div>
+  <!-- Scrollable video list. Clicking a row plays it in the player above (no JS).
+       To add a video: copy one <a>...</a> block and change the YouTube id (in both
+       places), the title, and the date/length. Keep target="yt-player"; don't add rel="noopener". -->
+  <div class="video-list" role="region" aria-label="Floppy Disko videos" tabindex="0">
+    <a href="https://www.youtube.com/embed/eGpmJFs29zI?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/eGpmJFs29zI/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Floppy Disko at Ice House Radio</span><span class="video-list-meta">Jun 2026 · 1:58:30</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/VVZxNr2FtiM?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/VVZxNr2FtiM/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Hubbble &amp; Dr. Dak – Pinkin' Bout You</span><span class="video-list-meta">Dec 2026 · 5:42</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/NawqZ7Naxgc?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/NawqZ7Naxgc/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Live on 37th Street with Tiny Truck Music – Hubbble &amp; Dr. Dak (Vinyl Mix)</span><span class="video-list-meta">Dec 2026 · 58:20</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/qXGjkuDlXdQ?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/qXGjkuDlXdQ/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Dr. Dak – Studio Mix</span><span class="video-list-meta">Nov 2026 · 1:10:44</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/BIY25N3sR3s?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/BIY25N3sR3s/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Dr. Dak – Deep House &amp; Piano House Mix, Floppy HQ Ep. 1</span><span class="video-list-meta">Jan 2026 · 1:03:11</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/kpZ1AWluuKc?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/kpZ1AWluuKc/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Funky Disko &amp; Groovy House Vinyl Mix – Live at Marlow</span><span class="video-list-meta">Fall 2025 · 1:04:56</span></span>
+    </a>
+    <a href="https://www.youtube.com/embed/3hfAZaQnkHw?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/3hfAZaQnkHw/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Funky Fred</span><span class="video-list-meta">Oct 2025 · 55:47</span></span>
+    </a>
   </div>
 
   <p class="section-label" style="margin-top: 64px;">Listen</p>
