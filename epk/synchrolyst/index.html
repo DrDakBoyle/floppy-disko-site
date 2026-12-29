@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synchrolyst press kit</title>
+<meta name="description" content="One-page electronic press kit (EPK) for Synchrolyst (Carlos Leal), Houston DJ, producer, and event organizer, member of the Floppy Disko collective.">
+<style>
+@font-face{font-family:"League Gothic";src:url(fonts/league-gothic.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--day:#ccc;--ink:#111;--soft:#444;--night:#222120;--bone:#d3d0ca;--line:#a3a3a3;--warn-bg:#ddd8cd;--warn-border:#7a6f5d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--day);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover{opacity:.65}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+img{display:block;max-width:100%}
+h1,h2{font-family:"League Gothic","Arial Narrow",Impact,sans-serif;font-weight:400;margin:0;text-transform:uppercase}
+h2{font-size:clamp(44px,5.5vw,64px);line-height:1}
+p{margin:0 0 16px;max-width:36em}
+.in{max-width:1100px;margin:auto;padding-inline:24px}
+.night{background:var(--night);color:var(--bone)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:20px}
+.logo{font-size:18px;font-weight:500;letter-spacing:1px}
+.nav div{display:flex}
+.nav div a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px;color:var(--soft)}
+.links{gap:18px;margin-left:auto}
+.back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+.book .floppy-contact{margin-top:16px;font-size:14px;line-height:1.5;max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+
+
+/* Tuned --f for 11-character SYNCHROLYST so it spans full width without clipping */
+.hero{--f:min(24.5vw,52svh);position:relative;height:calc(var(--f)*1.48);overflow:hidden}
+.hero h1{position:absolute;inset:0 0 auto;text-align:center;font-size:var(--f);line-height:.96;white-space:nowrap;color:var(--night)}
+.hero img{position:absolute;bottom:0;left:50%;height:calc(var(--f)*1.24);width:auto;max-width:none;transform:translateX(-50%)}
+.bar .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding-block:20px}
+.bar p{margin:0}
+
+/* Each section: heading on the left, content on the right */
+.row{display:grid;grid-template-columns:1fr 2fr;gap:20px 48px;padding-block:clamp(40px,6vw,72px)}
+.row+.row{border-top:1px solid var(--line)}
+.row p:last-child{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li>a,li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding-block:10px}
+li+li{border-top:1px solid var(--line)}
+li:first-child>*{padding-top:12px}
+li b{font-weight:600;font-size:17px}li span{color:#333}
+.next{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:36px}
+.next img{width:100%;border-radius:4px}.next p{margin:0 0 4px}.next b{font-size:21px;line-height:1.3;display:block}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;white-space:nowrap;margin-top:12px;border-radius:4px;background:var(--ink);color:#fff;font-weight:500;font-size:16px}
+h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+h3:first-child{margin-top:8px}
+.posters{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:clamp(40px,6vw,72px)}
+.posters img{flex:none;height:clamp(260px,32vw,360px);width:auto;max-width:none;border-radius:4px;scroll-snap-align:start}
+.shot{width:100%;height:auto;align-self:start;border-radius:4px}
+.logos{display:flex;align-items:center;gap:28px;margin-top:28px}.motto{width:96px;height:auto}.fd{width:170px;height:auto}
+.placeholder{background:var(--warn-bg);border:1px dashed var(--warn-border);border-radius:4px;padding:10px 14px;font-size:14px;color:#333;margin-top:12px}
+.placeholder-row{background:var(--warn-bg);border:1px dashed var(--warn-border);border-radius:4px;padding:10px 14px!important;margin-block:8px}
+.placeholder-row b{font-weight:600;color:#222}
+.placeholder-row span{color:#444;font-size:14px}
+.book a{display:inline-flex;align-items:center;min-height:44px}
+.book .big{font-size:clamp(20px,3vw,30px);overflow-wrap:anywhere}
+.book a,.bar a,li a b{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.book p{margin:0}
+.book .more{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
+@media(max-width:640px){
+.links{order:3;width:100%;margin:0;gap:22px}.links a{min-width:0!important}
+.hero{--f:23.2vw;height:calc(var(--f)*2.45)}.hero img{height:calc(var(--f)*2.05)}
+.row{grid-template-columns:1fr}
+.next{grid-template-columns:120px 1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav in">
+  <a class="logo" href="#top">SYNCHROLYST</a>
+  <a class="back" href="/">&larr; floppydisko.com</a>
+  <div class="links">
+    <a href="#events">Events</a>
+    <a href="#mixes">Mixes</a>
+    <a href="#photos">Photos</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1>SYNCHROLYST</h1>
+  <img src="images/synchrolyst-cutout.webp" width="575" height="640" alt="Synchrolyst (Carlos Leal) in headphones and sunglasses, looking down toward the decks">
+</header>
+<div class="night bar"><div class="in">
+  <p>DJ, producer, event organizer</p>
+  <p>Disco, boogie, funky house</p>
+</div></div>
+
+<main class="in">
+  <section class="row" id="events">
+    <h2>Events</h2>
+    <div>
+      <div class="next" id="next" data-until="2027-01-01T02:00:00-06:00">
+        <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster for New Year's Eve at Pershing, Austin">
+        <div>
+          <p>Next up: Thursday, December 31, 8pm to 2am</p>
+          <b>Secret Disco: Electric Rodeo</b>
+          <p>Playing with Floppy Disko</p>
+          <p>Pershing, 2415B E 5th St, Austin</p>
+          <a class="btn" href="https://posh.vip/e/new-years-eve-at-pershing" target="_blank" rel="noopener">Buy tickets</a>
+        </div>
+      </div>
+      <h3>Festivals and showcases</h3>
+      <ul>
+        <li><div><b>SXSW Official Showcase, Neon Grotto</b><span>Austin · 2026</span></div></li>
+        <li><div><b>SXSW Block Party &amp; Beats &amp; BBQ (with Dr. Dak)</b><span>Austin · 2026</span></div></li>
+        <li><div><b>Electric Wonderland</b><span>St. Petersburg, FL · 2026</span></div></li>
+      </ul>
+
+      <h3>Clubs, rooms and series</h3>
+      <ul>
+        <li><div><b>LIV! Houston — frequency: Funky Friday</b><span>Houston · 2025, 2026</span></div></li>
+        <li><div><b>Stude Park — Park &amp; Play Houston</b><span>Houston · 2026</span></div></li>
+        <li><div><b>Cafe Brasil — Floppy Disko x PARADISCO</b><span>Houston · 2026</span></div></li>
+        <li><div><b>The Way Up — THE VAULT II</b><span>Houston · 2026</span></div></li>
+        <li><div><b>Fr33dom — THE VAULT I</b><span>Houston · 2025</span></div></li>
+        <li><div><b>Sable — Floppy Disko Sunday Funday</b><span>Miami · 2025</span></div></li>
+        <li><div><b>Hell’s Kitchen HTX (with Bass Chef &amp; Floppy Disko)</b><span>Houston · 2025</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="posters" tabindex="0" role="region" aria-label="Posters">
+    <img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year's Eve at Pershing, 2026">
+    <img src="images/poster-funky-friday-dec26.jpg" alt="Poster: frequency: Funky Friday at LIV! Houston, December 2026">
+    <img src="images/poster-sxsw-showcase.jpg" alt="Poster: Floppy Disko Official SXSW Showcase at Neon Grotto, 2026">
+    <img src="images/poster-sxsw-artist.jpg" alt="Poster: Synchrolyst SXSW Official Artist, 2026">
+    <img src="images/poster-paradisco.jpg" alt="Poster: Floppy Disko meets PARADISCO at Cafe Brasil, June 2026">
+    <img src="images/poster-sable-miami.jpg" alt="Poster: Floppy Disko Miami Edition at Sable, November 2025">
+    <img src="images/poster-electric-wonderland.jpg" alt="Poster: Electric Wonderland, St. Petersburg, May 2026">
+    <img src="images/poster-hells-kitchen.jpg" alt="Poster: Hell's Kitchen HTX, Halloween 2025">
+    <img src="images/poster-vault-ii.jpg" alt="Poster: THE VAULT II at The Way Up, January 2026">
+    <img src="images/poster-vault-i.jpg" alt="Poster: THE VAULT I at Fr33dom, November 2025">
+  </div>
+
+  <section class="row" id="mixes">
+    <h2>Mixes</h2>
+    <ul>
+      <li><a href="https://www.mixcloud.com/synchrolyst/ccon-debut/" target="_blank" rel="noopener"><b>Cosmic Connection ’22</b><span>2022 · 55:42</span></a></li>
+      <li><a href="https://www.mixcloud.com/synchrolyst/" target="_blank" rel="noopener"><b>Mixcloud</b><span>mixcloud.com/synchrolyst</span></a></li>
+    </ul>
+  </section>
+
+  <section class="row" id="photos">
+    <h2>Photos</h2>
+    <img class="shot" src="images/synchrolyst-booth.jpg" width="1242" height="990" alt="Synchrolyst (Carlos Leal) behind the decks wearing white headphones under club lighting">
+  </section>
+
+  <section class="row" id="about">
+    <h2>About</h2>
+    <div>
+      <p>Carlos Leal produces and plays as Synchrolyst, from Houston’s underground to SXSW. He builds the floor and plays it — club nights, rooftops and free afternoons in the park.</p>
+      <p>His sets move through ’70s disco, ’80s boogie, funky house and underground club music, shaped to the room rather than a formula.</p>
+      <p>He is a member of the Floppy Disko collective and co-founder of Park &amp; Play Houston, a free all-ages outdoor day party series at Stude Park. Through Synchrolyst he produces recurring nights including frequency: Funky Friday at LIV! Houston, alongside collaborations across Texas and Miami.</p>
+      <p>Beyond the booth, Carlos is a co-founder and board member of Cosmic Creatures Collective and fronts the Houston rock cover band Cover Your Ears — different rooms, same goal: a floor full of people who didn’t plan to dance.</p>
+      <div class="logos"><img class="motto" src="images/synchrolyst-mark.png" width="340" height="284" alt="Synchrolyst mark"><img class="fd" src="images/floppy-disko-logo.png" width="568" height="371" alt="Floppy Disko: Keep it floppy, never sloppy"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="night" id="booking"><div class="in row book">
+  <h2>Booking</h2>
+  <div>
+    <p>Clubs, showcases, private events and full night productions. Book a single DJ set, a Synchrolyst production, or a Floppy Disko collaboration.</p>
+    <p><a class="big" id="mail" href="mailto:go@synchrolyst.com">go@synchrolyst.com</a></p>
+    <p>For the fastest reply, include the date, venue, city, expected attendance, set length and budget range.</p>
+    <div class="more">
+      <a href="https://synchrolyst.com" target="_blank" rel="noopener">synchrolyst.com</a>
+      <a href="https://instagram.com/synchrolyst_" target="_blank" rel="noopener">@synchrolyst_</a>
+      <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">@floppy_disko</a>
+    </div>
+    <p class="floppy-contact">Floppy Disko contact: <a href="mailto:info@floppydisko.com">info@floppydisko.com</a> <a href="https://www.floppydisko.com" target="_blank" rel="noopener">www.floppydisko.com</a></p>
+  </div>
+</div></footer>
+
+<script>
+{
+const next=document.getElementById('next');
+if(next && Date.now()>new Date(next.dataset.until))next.remove();
+document.getElementById('mail').href='mailto:go@synchrolyst.com?subject='+encodeURIComponent('Booking Synchrolyst');
+document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
+}));
+}
+</script>
+</body>
+</html>
