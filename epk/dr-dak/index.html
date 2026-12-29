@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Dak press kit</title>
+<meta name="claude:search" content="One-page site and electronic press kit (EPK) for the Austin DJ Dr. Dak and his collective Floppy Disko. Readers switch between English and Spanish, see the next event, festival and club history, party posters, video mixes, photos and bio, and find booking contacts. Plain grey page with a giant condensed name behind a cutout portrait.">
+<style>
+@font-face{font-family:"League Gothic";src:url(fonts/league-gothic.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--day:#ccc;--ink:#111;--soft:#444;--night:#222120;--bone:#d3d0ca;--line:#a3a3a3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--day);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover{opacity:.65}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+img{display:block;max-width:100%}
+h1,h2{font-family:"League Gothic","Arial Narrow",Impact,sans-serif;font-weight:400;margin:0;text-transform:uppercase}
+h2{font-size:clamp(44px,5.5vw,64px);line-height:1}
+p{margin:0 0 16px;max-width:36em}
+.in{max-width:1100px;margin:auto;padding-inline:24px}
+.night{background:var(--night);color:var(--bone)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:20px}
+.logo{font-size:18px;font-weight:500;letter-spacing:1px}
+.nav div{display:flex}
+.nav div a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px;color:var(--soft)}
+.links{gap:18px;margin-left:auto}
+.langs a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+.hero{--f:min(40vw,60svh);position:relative;height:calc(var(--f)*1.36);overflow:hidden}
+.hero h1{position:absolute;inset:0 0 auto;text-align:center;font-size:var(--f);line-height:1;white-space:nowrap;color:var(--night)}
+.hero img{position:absolute;bottom:0;left:50%;height:calc(var(--f)*1.06);width:auto;max-width:none;transform:translateX(-50%)}
+.bar .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding-block:20px}
+.bar p{margin:0}
+
+/* Each section: heading on the left, content on the right */
+.row{display:grid;grid-template-columns:1fr 2fr;gap:20px 48px;padding-block:clamp(40px,6vw,72px)}
+.row+.row{border-top:1px solid var(--line)}
+.row p:last-child{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li>a,li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding-block:14px}
+li+li{border-top:1px solid var(--line)}
+li:first-child>*{padding-top:8px}
+li b{font-weight:600;font-size:19px}li span{color:#333}
+.next{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:36px}
+.next img{width:100%;border-radius:4px}.next p{margin:0 0 4px}.next b{font-size:21px;line-height:1.3;display:block}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;white-space:nowrap;margin-top:12px;border-radius:4px;background:var(--ink);color:#fff;font-weight:500;font-size:16px}
+h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+h3:first-child{margin-top:8px}
+li:first-child>*{padding-top:12px}li>*{padding-block:10px!important}li b{font-size:17px!important}
+.posters{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:clamp(40px,6vw,72px)}
+.posters img{flex:none;height:clamp(260px,32vw,360px);width:auto;max-width:none;border-radius:4px;scroll-snap-align:start}
+.shot{width:100%;height:auto;align-self:start;border-radius:4px}
+.motto{width:170px;margin:28px 0 0 -30px}
+@media(max-width:640px){.next{grid-template-columns:120px 1fr;gap:16px}}
+.book a{display:inline-flex;align-items:center;min-height:44px}
+.book .big{font-size:clamp(20px,3vw,30px);overflow-wrap:anywhere}
+.book a,.bar a,li a b{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.book p{margin:0}
+.book .more{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
+@media(max-width:640px){
+.links{order:3;width:100%;margin:0;gap:22px}.links a{min-width:0!important}
+.hero{--f:43vw;height:calc(var(--f)*1.95)}.hero img{height:calc(var(--f)*1.62)}
+.row{grid-template-columns:1fr}
+}
+.back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+</style>
+</head>
+<body>
+<nav class="nav in">
+  <a class="logo" href="#top">DR. DAK</a>
+  <a class="back" href="/" data-t="back">&larr; floppydisko.com</a>
+  <div class="links">
+    <a href="#events" data-t="events">Events</a>
+    <a href="#mixes" data-t="mixes">Mixes</a>
+    <a href="#photos" data-t="photos">Photos</a>
+    <a href="#about" data-t="about">About</a>
+  </div>
+  <div class="langs">
+    <a href="#en" lang="en" aria-label="English" aria-current="true">EN</a>
+    <a href="#es" lang="es" aria-label="Español">ES</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1>DR. DAK</h1>
+  <img src="images/dak-cutout.webp" width="480" height="616" alt="Dr. Dak in headphones and clear glasses, tongue out, behind the decks">
+</header>
+<div class="night bar"><div class="in">
+  <p data-t="roles">DJ, curator, engineer</p>
+  <p data-t="style">Disco, house, soul</p>
+</div></div>
+
+<main class="in">
+  <section class="row" id="events">
+    <h2 data-t="events">Events</h2>
+    <div>
+      <!-- Next event: change the image, name, venue, link and data-until. It hides itself after data-until. -->
+      <div class="next" id="next" data-until="2027-01-01T02:00:00-06:00">
+        <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback">
+        <div>
+          <p data-t="nextUp">Next up: Thursday, December 31, 8pm to 2am</p>
+          <b>Secret Disco: Electric Rodeo</b>
+          <p>Pershing, 2415 E 5th St, Austin</p>
+          <a class="btn" href="https://posh.vip/e/new-years-eve-at-pershing" target="_blank" rel="noopener" data-t="tix">Buy tickets</a>
+        </div>
+      </div>
+      <h3 data-t="fest">Festivals and showcases</h3>
+      <ul>
+      <!-- To add a gig, copy one <li> line. -->
+      <li><div><b>Austin City Limits, Patrón Hacienda</b><span>Austin · 2025, 2026</span></div></li>
+      <li><div><b>SXSW Official Showcase, Neon Grotto</b><span>Austin · 2026</span></div></li>
+      <li><div><b>Bonnaroo, Where in the Woods</b><span>Manchester, TN · 2025</span></div></li>
+      <li><div><b>Loveburn</b><span>Miami · 2023</span></div></li>
+      </ul>
+      <h3 data-t="clubs">Clubs and bars</h3>
+      <ul>
+      <li><div><b>Lucky Hours</b><span>Foz do Iguaçu, Brasil · 2026</span></div></li>
+      <li><div><b>Céu Bar</b><span>Curitiba, Brasil · 2026</span></div></li>
+      <li><div><b>Stardust Garage</b><span>Austin · 2026</span></div></li>
+      <li><div><b>East End Ballroom</b><span>Austin · 2026</span></div></li>
+      <li><div><b>Kitty Cohen’s</b><span>Austin · 2026</span></div></li>
+      <li><div><b>SkyCandy</b><span>Austin · 2026</span></div></li>
+      <li><div><b>Marlow</b><span>Austin · 2025, 2026</span></div></li>
+      <li><div><b>Cosmic Pickle</b><span>Austin · 2025, 2026</span></div></li>
+      <li><div><b>Jupiter Disco</b><span>Brooklyn · 2025</span></div></li>
+      <li><div><b>Sable</b><span>Miami · 2025</span></div></li>
+      <li><div><b>Kingdom</b><span>Austin · 2025</span></div></li>
+      <li><div><b>Pink Shark</b><span>San Antonio · 2025</span></div></li>
+      <li><div><b>Bauhaus</b><span>Houston</span></div></li>
+      </ul>
+    </div>
+  </section>
+  <div class="posters" tabindex="0" role="region" aria-label="Posters">
+    <img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year’s Eve at Pershing, 2026">
+    <img src="images/poster-sxsw.jpg" alt="Poster: SXSW showcase at Neon Grotto, 2026">
+    <img src="images/poster-acl.jpg" alt="Poster: Patrón Hacienda at ACL, 2025">
+    <img src="images/poster-bonnaroo.jpg" alt="Poster: Where in the Woods at Bonnaroo, 2025">
+    <img src="images/poster-sable.jpg" alt="Poster: Sable Miami, November 2025">
+    <img src="images/poster-marlow-mar26.jpg" alt="Poster: Dr. Dak and Hubbble at Marlow, March 2026">
+    <img src="images/poster-kitty-cohens.jpg" alt="Poster: Kitty Cohen’s, August 2026">
+    <img src="images/poster-east-end.jpg" alt="Poster: First Thursday at East End Ballroom, June 2026">
+    <img src="images/poster-pink-shark.jpg" alt="Poster: Pink Shark San Antonio, November 2025">
+    <img src="images/poster-marlow-nov25.jpg" alt="Poster: Marlow, November 2025">
+    <img src="images/poster-stardust.jpg" alt="Poster: Welcome to the Big House, Stardust Garage, October 2026">
+    <img src="images/poster-secret-disco.jpg" alt="Poster: Secret Secret Disco, August 2026">
+    <img src="images/poster-cosmic-pickle.jpg" alt="Poster: Cosmic Pickle, January 2026">
+    <img src="images/poster-flopsgiving.jpg" alt="Poster: Flopsgiving at the Flower Shop, November 2025">
+  </div>
+
+  <section class="row" id="mixes">
+    <h2 data-t="mixes">Mixes</h2>
+    <ul>
+      <!-- To add a mix, copy one <li> line and change the link. -->
+      <li><a href="https://www.youtube.com/watch?v=VVZxNr2FtiM" target="_blank" rel="noopener"><b>Hubbble &amp; Dr. Dak – Pinkin’ Bout You</b><span>2026 · 5:42</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=NawqZ7Naxgc" target="_blank" rel="noopener"><b>Live on 37th Street with Tiny Truck Music (vinyl mix)</b><span>2026 · 58:20</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=qXGjkuDlXdQ" target="_blank" rel="noopener"><b>Dr. Dak – Studio Mix</b><span>2026 · 1:10:44</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=eGpmJFs29zI" target="_blank" rel="noopener"><b>Floppy Disko at Ice House Radio</b><span>2026 · 1:58:30</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=BIY25N3sR3s" target="_blank" rel="noopener"><b>Deep House &amp; Piano House Mix, Floppy HQ Ep. 1</b><span>2026 · 1:03:11</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=kpZ1AWluuKc" target="_blank" rel="noopener"><b>Funky Disko &amp; Groovy House Vinyl Mix, live at Marlow</b><span>2025 · 1:04:56</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=3hfAZaQnkHw" target="_blank" rel="noopener"><b>Funky Fred</b><span>2025 · 55:47</span></a></li>
+      <li><a href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener"><b>SoundCloud</b><span>soundcloud.com/floppy_disko</span></a></li>
+      <li><a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener"><b>Bandcamp</b><span>floppydisko.bandcamp.com</span></a></li>
+    </ul>
+  </section>
+
+  <section class="row" id="photos">
+    <h2 data-t="photos">Photos</h2>
+    <img class="shot" src="images/dak-booth.jpg" width="1242" height="990" alt="Dr. Dak playing in front of a wall of records, with a lava lamp and record sleeves on the booth">
+  </section>
+
+  <section class="row" id="about">
+    <h2 data-t="about">About</h2>
+    <div>
+      <p data-t="a1">Dr. Dak has been digging since high school, when his grandparents’ record collection introduced him to disco and soul. Based in Texas most of his life, he started DJing in 2019.</p>
+      <p data-t="a2">He plays house, disco, soul, funk, jazz and left-field club music, moving between vinyl and digital depending on the night and the room. His sets are unhurried and room-aware, built around tension and forward motion.</p>
+      <p data-t="a3">He is the founder of Floppy Disko, an Austin collective of DJs, producers and visual artists working in deep house, disco and soul since 2023. It is built on the idea that the dance floor is for everyone.</p>
+      <p data-t="a4">In 2026 he also ran operations and sound at Stardust Garage, an Austin nightclub, so he knows a show from both sides of the booth.</p>
+      <img class="motto" src="images/motto.png" alt="Floppy Disko: Keep it floppy, never sloppy">
+    </div>
+  </section>
+</main>
+
+<footer class="night" id="booking"><div class="in row book">
+  <h2 data-t="book">Booking</h2>
+  <div>
+    <p data-t="b1">Clubs, festivals, private events and brand activations. Book a single DJ set or a full Floppy Disko takeover. We can bring sound and equipment when needed.</p>
+    <p><a class="big" href="tel:+14695855912">+1 469 585 5912</a></p>
+    <p><a class="big" id="mail" href="mailto:info@floppydisko.com">info@floppydisko.com</a></p>
+    <p data-t="b2">For the fastest reply, include the date, venue, expected attendance, set length and budget range.</p>
+    <div class="more">
+      <a href="mailto:dakotaboyle@gmail.com">dakotaboyle@gmail.com</a>
+      <a href="https://instagram.com/drdakmusic" target="_blank" rel="noopener">@drdakmusic</a>
+      <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">@floppy_disko</a>
+      <a href="https://www.floppydisko.com" target="_blank" rel="noopener">www.floppydisko.com</a>
+    </div>
+  </div>
+</div></footer>
+
+<script>
+{
+// English lives in the HTML above. To change a translation, edit it here.
+const T={
+es:{events:'Eventos',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
+roles:'DJ, curador musical, ingeniero',style:'Disco, house, soul',
+nextUp:'Próximo: jueves 31 de diciembre, de 20:00 a 2:00',tix:'Comprar entradas',fest:'Festivales y showcases',clubs:'Clubs y bares',
+a1:'Dr. Dak busca discos desde el instituto, cuando la colección de sus abuelos le descubrió el disco y el soul. Ha vivido en Texas la mayor parte de su vida y empezó a pinchar en 2019.',
+a2:'Pincha house, disco, soul, funk, jazz y música de club poco convencional, y alterna vinilo y digital según la noche y la sala. Sus sets van sin prisa, atentos a la sala, y se construyen con tensión y movimiento.',
+a3:'Es el fundador de Floppy Disko, un colectivo de Austin formado por DJs, productores y artistas visuales que trabaja con deep house, disco y soul desde 2023. Parte de la idea de que la pista es para todo el mundo.',
+a4:'En 2026 también llevó las operaciones y el sonido de Stardust Garage, un club de Austin, así que conoce un evento desde los dos lados de la cabina.',
+b1:'Clubs, festivales, eventos privados y acciones de marca. Se puede contratar un solo set o una noche completa de Floppy Disko. Podemos llevar sonido y equipo si hace falta.',
+b2:'Para una respuesta más rápida, indica fecha, sala, asistencia prevista, duración del set y presupuesto.',back:'← floppydisko.com',subject:'Contratación de Dr. Dak'},
+};
+const next=document.getElementById('next');
+if(Date.now()>new Date(next.dataset.until))next.remove();
+const els=[...document.querySelectorAll('[data-t]')];
+T.en={subject:'Booking Dr. Dak'};
+els.forEach(e=>T.en[e.dataset.t]=e.textContent);
+const langs=[...document.querySelectorAll('.langs a')];
+const code=()=>location.hash.slice(1);
+const show=l=>{
+  document.documentElement.lang=l;
+  els.forEach(e=>e.textContent=T[l][e.dataset.t]);
+  langs.forEach(a=>a.hash==='#'+l?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  document.getElementById('mail').href='mailto:info@floppydisko.com?subject='+encodeURIComponent(T[l].subject);
+};
+// A link ending in #es or #en opens in that language; otherwise use the browser's language.
+const guess=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en';
+show(T[code()]?code():guess);
+addEventListener('hashchange',()=>T[code()]&&show(code()));
+// Section links scroll without replacing the language in the address.
+document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
+}));
+}
+</script>
+</body>
+</html>
