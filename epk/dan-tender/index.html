@@ -65,6 +65,18 @@ h3:first-child{margin-top:0}
 @media(max-width:640px){
  #events li>div{flex-direction:column}
 }
+
+.hero.photo-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:48px;padding-block:28px 44px;overflow:visible}
+.hero.photo-hero h1{font-size:clamp(88px,16vw,220px);line-height:.86;text-align:left;white-space:normal;letter-spacing:.01em}
+.hero.photo-hero h1 span{display:block}
+.hero.photo-hero img{width:100%;max-width:400px;height:auto;aspect-ratio:1066/1600;justify-self:end;border-radius:4px;object-fit:contain;object-position:center center}
+@media(max-width:640px){
+ .hero.photo-hero{grid-template-columns:1fr;gap:12px;padding-block:4px 24px;justify-items:center}
+ .hero.photo-hero h1{width:100%;text-align:center;font-size:min(21.5vw,120px);line-height:1;white-space:nowrap}
+ .hero.photo-hero h1 span{display:inline}
+ .hero.photo-hero img{width:min(100%,340px);justify-self:center}
+ .nav{padding-block:10px}
+}
 </style>
 </head>
 <body id="top">
@@ -84,8 +96,9 @@ h3:first-child{margin-top:0}
   </div>
 </header>
 
-<section class="hero" aria-label="Dan Tender">
-  <h1>DAN TENDER</h1>
+<section class="hero in photo-hero" aria-label="Dan Tender">
+  <h1><span>DAN</span> <span>TENDER</span></h1>
+  <img class="portrait" src="images/dan-tender-portrait.jpg" width="799" height="1200" fetchpriority="high" alt="Dan Tender wearing headphones and DJing outdoors at sunset" data-alt-es="Dan Tender con auriculares, pinchando al aire libre al atardecer">
 </section>
 
 <section class="night bar"><div class="in">
@@ -176,9 +189,12 @@ const els=[...document.querySelectorAll('[data-t]')];
 T.en={subject:'Booking Dan Tender'};
 els.forEach(e=>T.en[e.dataset.t]=e.textContent);
 const langs=[...document.querySelectorAll('.langs a')];
+const portrait=document.querySelector('.hero .portrait');
+const portraitEn=portrait.alt;
 const code=()=>location.hash.slice(1);
 const show=l=>{
   document.documentElement.lang=l;
+  portrait.alt=l==='es'?portrait.dataset.altEs:portraitEn;
   els.forEach(e=>e.textContent=T[l][e.dataset.t]);
   langs.forEach(a=>a.hash==='#'+l?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   document.getElementById('mail').href='mailto:info@floppydisko.com?subject='+encodeURIComponent(T[l].subject);
