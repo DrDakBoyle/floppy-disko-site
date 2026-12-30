@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumonics — Floppy Disko</title>
+<meta name="description" content="Lumonics, Austin-based DJ, producer and classically trained pianist with Floppy Disko. Bio, music, mixes, gigs, photos and booking contacts, in English and Spanish.">
+<style>
+@font-face{font-family:"League Gothic";src:url(fonts/league-gothic.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--day:#ccc;--ink:#111;--soft:#444;--night:#222120;--bone:#d3d0ca;--line:#a3a3a3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--day);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover{opacity:.65}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+img{display:block;max-width:100%}
+h1,h2{font-family:"League Gothic","Arial Narrow",Impact,sans-serif;font-weight:400;margin:0;text-transform:uppercase}
+h2{font-size:clamp(44px,5.5vw,64px);line-height:1}
+p{margin:0 0 16px;max-width:36em}
+.in{max-width:1100px;margin:auto;padding-inline:24px}
+.night{background:var(--night);color:var(--bone)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:20px}
+.logo{font-size:18px;font-weight:500;letter-spacing:1px}
+.nav div{display:flex}
+.nav div a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px;color:var(--soft)}
+.links{gap:18px;margin-left:auto}
+.langs a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+.bar .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding-block:20px}
+.bar p{margin:0}
+
+.row{display:grid;grid-template-columns:1fr 2fr;gap:20px 48px;padding-block:clamp(40px,6vw,72px)}
+.row+.row{border-top:1px solid var(--line)}
+.row p:last-child{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li>a,li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding-block:10px}
+li+li{border-top:1px solid var(--line)}
+li:first-child>*{padding-top:12px}
+li b{font-weight:600;font-size:17px}li span{color:#333}
+h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+h3:first-child{margin-top:0}
+.posters{display:flex;gap:14px;overflow-x:auto;padding:0 0 44px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.posters img{height:clamp(220px,30vw,310px);width:auto;flex:0 0 auto;border-radius:4px;scroll-snap-align:start}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.shot{width:100%;height:auto;border-radius:4px}
+.motto{width:190px;height:auto;margin-top:28px}
+.book p{margin:0}
+.book .big{font-size:22px;font-weight:500}
+.book .more{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
+.book .more a,.book .big{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .links{order:3;width:100%;margin:0;justify-content:space-between;gap:0}
+  .links a{font-size:14px;min-width:0;padding-inline:4px}
+  .row{grid-template-columns:1fr;gap:16px}
+  .shots{grid-template-columns:1fr}
+  .book .big{font-size:19px}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nav,.posters{display:none}
+  .row{break-inside:avoid}
+}
+.back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:48px;padding-block:28px 44px}
+.hero h1{font-size:clamp(88px,12.5vw,166px);line-height:.9;white-space:nowrap;color:var(--night);letter-spacing:.01em}
+.hero img{width:100%;max-width:410px;height:auto;justify-self:end;border-radius:4px;object-fit:contain}
+.streaming{display:flex;gap:24px;padding-top:12px;border-top:1px solid var(--line)}
+.streaming a,.download{text-decoration:underline;text-underline-offset:4px}
+.book .direct{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #555}
+.book .more{row-gap:6px}
+.shots img{height:auto;object-fit:contain}
+@media(min-width:641px){
+ #photos{align-items:start}
+ .shots{grid-template-columns:1.5fr 1fr;align-items:center}
+}
+li a,li div{overflow-wrap:anywhere}
+@media(max-width:640px){
+ .hero{grid-template-columns:1fr;gap:12px;padding-block:8px 28px;justify-items:center}
+ .hero h1{width:100%;text-align:center;font-size:min(21vw,134px);line-height:1}
+ .hero img{width:min(100%,300px);justify-self:center}
+ .shots{grid-template-columns:1fr}
+ .nav{padding-block:12px}
+}
+@media(max-width:360px){.in{padding-inline:16px}.links a{padding-inline:0;font-size:13px}}
+</style>
+</head>
+<body id="top">
+
+<header class="in nav">
+  <a class="logo" href="#top">LUMONICS</a>
+  <a class="back" href="/artists.html" data-t="back">&larr; Artists</a>
+  <div class="links">
+    <a href="#events" data-t="events">Events</a>
+    <a href="#mixes" data-t="mixes">Mixes</a>
+    <a href="#photos" data-t="photos">Photos</a>
+    <a href="#about" data-t="about">About</a>
+    <a href="#booking" data-t="book">Booking</a>
+  </div>
+  <div class="langs" aria-label="Language">
+    <a href="#en" aria-current="true">EN</a>
+    <a href="#es">ES</a>
+  </div>
+</header>
+
+<section class="hero in" aria-label="Lumonics">
+  <h1>LUMONICS</h1>
+  <img src="images/lumonics-portrait.webp" width="1000" height="1000" alt="Portrait of Lumonics in front of an orange circle">
+</section>
+
+<section class="night bar"><div class="in">
+  <p data-t="roles">DJ, Producer, Pianist</p>
+  <p data-t="style">Deep, Groovy, Hypnotic</p>
+  <p>Austin, TX</p>
+</div></section>
+
+<main class="in">
+  <section class="row" id="events">
+    <h2 data-t="events">Events</h2>
+    <div>
+      <h3 data-t="highlights">Highlights</h3>
+      <ul>
+        <li><a href="https://www.aclfestival.com/" target="_blank" rel="noopener"><b>Austin City Limits</b><span>Disco Speakeasy · 2026</span></a></li>
+        <li><a href="https://www.bonnaroo.com/" target="_blank" rel="noopener"><b>Bonnaroo</b><span>Where in the Woods Stage, TN · 2025</span></a></li>
+        <li><a href="https://www.sxsw.com/" target="_blank" rel="noopener"><b>SXSW Block Party</b><span>Austin, TX · 2026</span></a></li>
+        <li><a href="https://www.sicknumbles.com/" target="_blank" rel="noopener"><b>Astronox</b><span>Art Gallery Stage, Austin, TX · 2026</span></a></li>
+        <li><a href="https://www.sdgatx.com/" target="_blank" rel="noopener"><b>Stardust Garage</b><span>Austin, TX · 2026</span></a></li>
+        <li><a href="https://www.bigbond.us/" target="_blank" rel="noopener"><b>Big Bond</b><span>Terlingua, TX · 2025</span></a></li>
+        <li><a href="https://solarpunksummit.com/" target="_blank" rel="noopener"><b>Solarpunk Summit</b><span>Austin, TX · 2024</span></a></li>
+        <li><a href="https://www.francesca-lombardo.com/" target="_blank" rel="noopener"><b>Francesca Lombardo</b><span data-t="e7">Closing Support, DTLA · 2023</span></a></li>
+      </ul>
+    </div>
+  </section>
+  <div class="posters" tabindex="0" role="region" aria-label="Posters">
+    <img src="images/poster-marlow-lumonics.jpg" width="1000" height="1778" alt="Poster: Floppy Disko presents Lumonics b2b Dr. Dak b2b Pedro McKnight, with Hubbble, Remedy and Ursa at Marlow, February 15">
+  </div>
+
+  <section class="row" id="mixes">
+    <h2 data-t="mixes">Mixes</h2>
+    <div>
+      <ul>
+        <li><a href="https://soundcloud.com/floppy_disko/lumonics001" target="_blank" rel="noopener"><b>Hypnotic Deep House Sessions</b><span data-t="m0">Resident mix · 1:28:01</span></a></li>
+        <li><a href="https://soundcloud.com/ph7records/artist-mix-045-lumonics-ft" target="_blank" rel="noopener"><b>PH7 Artist Mix 045</b><span data-t="m1">Guest mix · 1:07:51</span></a></li>
+        <li><a href="https://www.youtube.com/watch?v=irrMF3DRgpg" target="_blank" rel="noopener"><b data-t="video">Watch The Deep Steep Series</b><span data-t="m2">YouTube · 1:00:01</span></a></li>
+      </ul>
+      <h3 data-t="tracks">Tracks</h3>
+      <ul>
+        <li><a href="https://open.spotify.com/album/3B1CAIFEmXAhglnMhzcrmP" target="_blank" rel="noopener"><b>Higher Ground EP</b><span>Lumonics &amp; Rozco</span></a></li>
+        <li><a href="https://open.spotify.com/album/3B1CAIFEmXAhglnMhzcrmP" target="_blank" rel="noopener"><b>Sanctuary</b><span>3:30</span></a></li>
+        <li><a href="https://open.spotify.com/album/3B1CAIFEmXAhglnMhzcrmP" target="_blank" rel="noopener"><b>Skyward</b><span>3:56</span></a></li>
+      </ul>
+      <div class="streaming"><a href="https://open.spotify.com/album/3B1CAIFEmXAhglnMhzcrmP" target="_blank" rel="noopener">Spotify</a><a href="https://music.apple.com/us/album/higher-ground-ep/6812627638" target="_blank" rel="noopener">Apple Music</a></div>
+    </div>
+  </section>
+
+  <section class="row" id="photos">
+    <h2 data-t="photos">Photos</h2>
+    <div class="shots">
+      <img class="shot" src="images/lumonics-live.webp" width="1400" height="786" alt="Lumonics DJing under green lights and disco balls">
+      <img class="shot" src="images/lumonics-synth.webp" width="900" height="1200" alt="Lumonics playing outdoors on a DJ controller and synthesizer">
+    </div>
+  </section>
+
+  <section class="row" id="about">
+    <h2 data-t="about">About</h2>
+    <div>
+      <p data-t="a1">Lumonics is an Austin-based DJ, producer and classically trained pianist known for blending hypnotic rhythms, stirring melodies and dreamy electronic soundscapes.</p>
+      <p data-t="a2">He grew up in Los Angeles, where an eclectic mix of cultures and sounds made him a musical omnivore of sorts. He began playing piano at seven and later picked up drums and percussion, developing an ear for a beautiful melody and an equally good groove.</p>
+      <p data-t="a3">A resident of Austin’s Floppy Disko collective, Lumonics is just as comfortable digging through obscure disco and funk records for a daytime set as he is getting deep, groovy and hypnotic well into the early hours.</p>
+      <p data-t="a4">His latest release, Higher Ground, a collaborative EP with Rozco on PH7 Records, features two original productions, Sanctuary and Skyward. He's currently working on his next EP while exploring ways to bring his musical roots into the DJ booth through live piano, synthesizers, and drum machines.</p>
+      <a href="https://www.floppydisko.com"><img class="motto" src="images/floppy-disko-lockup.png" alt="Floppy Disko"></a>
+    </div>
+  </section>
+</main>
+
+<footer class="night" id="booking"><div class="in row book">
+  <h2 data-t="book">Booking</h2>
+  <div>
+    <div class="direct">
+      <p><strong>Lumonics</strong></p>
+      <p style="margin-top:4px"><a class="big" href="mailto:lumonicsmusic@gmail.com">lumonicsmusic@gmail.com</a></p>
+      <p style="margin-top:4px"><a href="tel:+16262907426">(626) 290-7426</a></p>
+      <div class="more">
+<a href="https://lumonicsmusic.com/" target="_blank" rel="noopener">lumonicsmusic.com</a>
+<a href="https://www.instagram.com/lumonicsmusic/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://soundcloud.com/lucidharmonics" target="_blank" rel="noopener">SoundCloud</a>
+<a href="https://open.spotify.com/artist/14O8fAeSOp5ul4pBQBGeOW" target="_blank" rel="noopener">Spotify</a>
+<a href="https://www.youtube.com/@lumonicsmusic" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+    <p><strong>Floppy Disko</strong></p>
+    <p style="margin-top:4px"><a class="big" id="mail" href="mailto:info@floppydisko.com">info@floppydisko.com</a></p>
+    <p style="margin-top:6px"><a class="big" href="https://www.floppydisko.com" target="_blank" rel="noopener">www.floppydisko.com</a></p>
+    <div class="more">
+      <a href="https://www.instagram.com/floppy_disko/" target="_blank" rel="noopener">@floppy_disko</a>
+      <a class="download" href="Lumonics_one-pager.pdf" data-t="download">Download press kit (PDF)</a>
+    </div>
+  </div>
+</div></footer>
+
+<script>
+{
+const T={
+es:{
+ "events": "Eventos",
+ "mixes": "Mixes",
+ "photos": "Fotos",
+ "about": "Bio",
+ "book": "Contratación",
+ "roles": "DJ, productor, pianista",
+ "style": "Deep, rítmico, hipnótico",
+ "highlights": "Destacados",
+ "tracks": "Temas",
+ "download": "Descargar kit de prensa (PDF)",
+ "back": "← Artistas",
+ "subject": "Contratación de Lumonics",
+ "video": "Ver la serie The Deep Steep",
+ "e7": "Soporte de cierre, DTLA · 2023",
+ "m0": "Mix residente · 1:28:01",
+ "m1": "Mix invitado · 1:07:51",
+ "m2": "YouTube · 1:00:01",
+ "a1": "Lumonics es un DJ, productor y pianista de formación clásica radicado en Austin, conocido por combinar ritmos hipnóticos, melodías conmovedoras y paisajes sonoros electrónicos de ensueño.",
+ "a2": "Creció en Los Ángeles, donde una mezcla ecléctica de culturas y sonidos lo convirtió en una especie de omnívoro musical. Empezó a tocar el piano a los siete años y más tarde aprendió a tocar la batería y la percusión, desarrollando un oído para las melodías hermosas y un buen groove.",
+ "a3": "Como residente del colectivo Floppy Disko de Austin, Lumonics se siente igual de cómodo buscando discos poco conocidos de disco y funk para un set diurno que llevando el sonido hacia lo profundo, lo rítmico y lo hipnótico hasta la madrugada.",
+ "a4": "Su último lanzamiento, Higher Ground, un EP colaborativo con Rozco en PH7 Records, incluye dos producciones originales, Sanctuary y Skyward. Actualmente trabaja en su próximo EP y explora formas de llevar sus raíces musicales a la cabina de DJ mediante piano en vivo, sintetizadores y cajas de ritmos."
+}
+};
+const els=[...document.querySelectorAll('[data-t]')];
+T.en={subject:'Booking Lumonics'};
+els.forEach(e=>T.en[e.dataset.t]=e.textContent);
+const langs=[...document.querySelectorAll('.langs a')];
+const code=()=>location.hash.slice(1);
+const show=l=>{
+  document.documentElement.lang=l;
+  els.forEach(e=>e.textContent=T[l][e.dataset.t]);
+  langs.forEach(a=>a.hash==='#'+l?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  document.getElementById('mail').href='mailto:info@floppydisko.com?subject='+encodeURIComponent(T[l].subject);
+};
+const guess=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en';
+show(T[code()]?code():guess);
+addEventListener('hashchange',()=>T[code()]&&show(code()));
+document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
+}));
+}
+</script>
+</body>
+</html>
