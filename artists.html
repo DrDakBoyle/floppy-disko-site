@@ -4,122 +4,80 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artists — Floppy Disko</title>
-  <meta name="description" content="The Floppy Disko roster: DJs, producers, and visual artists based in Austin, Texas." />
+  <meta name="description" content="Floppy Disko artists: Dr. Dak, Hubbble, Aitchdub, MMUNOZ and Synchrolyst. Bios, mixes, gigs and downloadable press kits (EPKs)." />
   <link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/floppy-dos.css" />
+  <style>
+    /* Page-only additions for the artist list; floppy-dos.css is unchanged. */
+    .kit { margin: 0 0 40px; }
+    .kit h2 { font-size: 24px; line-height: 32px; color: var(--yellow); }
+    .kit p { margin: 0 0 8px; }
+    .kit .meta { color: var(--purple); }
+  </style>
 </head>
-<body class="centered-page">
+<body>
   <nav class="nav">
-    <a href="/" class="logo">FLOPPY DISKO</a>
-    <div class="nav-links">
-      <a href="/about-us.html">About Us</a>
-      <a href="/sound.html">Sound</a>
-      <a href="/artists.html" class="active">Artists</a>
-      <!-- <a href="/media.html">Media</a> -->
-      <a href="/booking.html">Booking</a>
-      <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Shop</a>
-    </div>
+    <a href="/" class="home">FLOPPY DISKO</a>
+    <a href="/about-us.html">About us</a>
+    <a href="/sound.html">Sound</a>
+    <a href="/artists.html" class="active" aria-current="page">Artists</a>
+    <a href="/booking.html">Booking</a>
+    <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Shop</a>
   </nav>
 
-  <header class="page-header">
-    <h1>Artists</h1>
-    <p>Six DJs, two producers, two visual designers. Each member books independently and as part of the collective.</p>
-  </header>
+  <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><b aria-hidden="true" style="font-weight:normal">dir artists</b></h2>
+  <h1 class="title">Artists</h1>
+  <p>Meet the artists. Each page has a bio, mixes and gigs, and most are in English and Spanish. Booking or promoting a show? Download the one-page press kit (EPK).</p>
 
-  <!-- DJs ====================================================== -->
-  <p class="section-label">DJs</p>
-  <div class="grid grid-3" style="margin-bottom: 64px;">
+  <section class="kit">
+    <h2>Dr. Dak</h2>
+    <p class="meta">DJ, curator, engineer · Disco, house, soul</p>
+    <ul class="dir">
+      <li><a href="/epk/dr-dak/"><b>DRDAK</b><b>HTM</b><span>Dr. Dak artist page</span></a></li>
+      <li><a href="/epk/dr-dak/DrDak_one-pager.pdf"><b>DRDAK</b><b>PDF</b><span>Dr. Dak press kit, PDF</span></a></li>
+    </ul>
+  </section>
 
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/DrDak.jpg" alt="Dr. Dak" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Dr. Dak</p>
-      <p class="artist-role">Founder - Vinyl and Digital DJ - Disco · House · Soul</p>
-    </div>
+  <section class="kit">
+    <h2>Hubbble</h2>
+    <p class="meta">Austin, TX · DJ, producer · Soulful groove</p>
+    <ul class="dir">
+      <li><a href="/epk/hubbble/"><b>HUBBBLE</b><b>HTM</b><span>Hubbble artist page</span></a></li>
+      <li><a href="/epk/hubbble/HUBBBLE_one-pager.pdf"><b>HUBBBLE</b><b>PDF</b><span>Hubbble press kit, PDF</span></a></li>
+    </ul>
+  </section>
 
-    <!-- DJ 2 — edit name, role, and image filename below -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/Hubbble.png" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Hubbble</p>
-      <p class="artist-role">Co Founder - Disco,</p>
-    </div>
+  <section class="kit">
+    <h2>Aitchdub</h2>
+    <p class="meta">Austin, TX · Medellín, COL · House, funk, soul, RnB</p>
+    <ul class="dir">
+      <li><a href="/epk/aitchdub/"><b>AITCHDUB</b><b>HTM</b><span>Aitchdub artist page</span></a></li>
+      <li><a href="/epk/aitchdub/Aitchdub_one-pager.pdf"><b>AITCHDUB</b><b>PDF</b><span>Aitchdub press kit, PDF</span></a></li>
+    </ul>
+  </section>
 
-    <!-- DJ 3 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/Rozco" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Rozco</p>
-      <p class="artist-role">Resident · Style</p>
-    </div>
+  <section class="kit">
+    <h2>MMUNOZ</h2>
+    <p class="meta">Austin, TX · DJ &amp; A&amp;R · Disco house, nu-disco</p>
+    <ul class="dir">
+      <li><a href="/epk/mmunoz/"><b>MMUNOZ</b><b>HTM</b><span>MMUNOZ artist page</span></a></li>
+      <li><a href="/epk/mmunoz/MMUNOZ_one-pager.pdf"><b>MMUNOZ</b><b>PDF</b><span>MMUNOZ press kit, PDF</span></a></li>
+    </ul>
+  </section>
 
-    <!-- DJ 4 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/Alvin" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Lumonics</p>
-      <p class="artist-role">Role · Style</p>
-    </div>
+  <section class="kit">
+    <h2>Synchrolyst</h2>
+    <p class="meta">Houston, TX · DJ, producer, event organizer · Disco, boogie, funky house</p>
+    <ul class="dir">
+      <li><a href="/epk/synchrolyst/"><b>SYNCHRO</b><b>HTM</b><span>Synchrolyst artist page</span></a></li>
+      <li><a href="/epk/synchrolyst/Synchrolyst_one-pager.pdf"><b>SYNCHRO</b><b>PDF</b><span>Synchrolyst press kit, PDF</span></a></li>
+    </ul>
+  </section>
 
-    <!-- DJ 5 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/dj-5.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Role · Style</p>
-    </div>
-
-    <!-- DJ 6 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/dj-6.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Role · Style</p>
-    </div>
-
-  </div>
-
-  <!-- Producers ================================================ -->
-  <p class="section-label">Producers</p>
-  <div class="grid grid-3" style="margin-bottom: 64px;">
-
-    <!-- Producer 1 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/producer-1.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Producer · Style</p>
-    </div>
-
-    <!-- Producer 2 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/producer-2.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Producer · Style</p>
-    </div>
-
-  </div>
-
-  <!-- Visual Designers ========================================= -->
-  <p class="section-label">Visual Designers</p>
-  <div class="grid grid-3">
-
-    <!-- Designer 1 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/designer-1.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Design · Visuals</p>
-    </div>
-
-    <!-- Designer 2 -->
-    <div class="artist">
-      <div class="artist-photo"><img src="/images/artists/designer-2.jpg" alt="" onerror="this.style.display='none'" /></div>
-      <p class="artist-name">Name</p>
-      <p class="artist-role">Design · Visuals</p>
-    </div>
-
-  </div>
-
-  <footer class="footer" style="margin-top: 80px;">
-    <span>© 2026 Floppy Disko · <a href="mailto:info@floppydisko.com">info@floppydisko.com</a></span>
-    <div class="social">
-      <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener">SoundCloud</a>
-      <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
-    </div>
+  <footer class="footer">
+    <p class="links"><a href="mailto:info@floppydisko.com">info@floppydisko.com</a> <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">Instagram</a> <a href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener">SoundCloud</a> <a href="https://www.youtube.com/@Floppy-Disko" target="_blank" rel="noopener">YouTube</a> <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></p>
+    <p>© 2026 Floppy Disko</p>
+    <p aria-hidden="true"><span class="prompt">A:\&gt;</span><span class="cursor"></span></p>
   </footer>
 </body>
 </html>
