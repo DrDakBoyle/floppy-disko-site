@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
 <title>MMUNOZ — Floppy Disko</title>
 <meta name="description" content="Press kit for MMUNOZ, a disco house and nu-disco DJ and A&R, born in Guatemala and based in Austin, TX, founder of DISCOTECA. Venues, mixes, photos, bio and booking contacts, in English and Spanish.">
 <style>
@@ -58,18 +59,71 @@ h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bo
 .shots{grid-template-columns:1fr}
 }
 .back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+
+/* Artist switcher */
+.nav{position:relative;z-index:20}
+.nav .artists-menu{position:relative;display:block;flex:none;margin:0}
+.nav .artists-menu>summary{display:flex;align-items:center;justify-content:center;min-height:28px;list-style:none;cursor:pointer;white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent}
+.nav .artists-menu>summary::-webkit-details-marker{display:none}
+.nav .artists-menu>summary::marker{content:""}
+.nav .artists-menu>summary:hover,.nav .artists-menu[open]>summary{color:var(--ink)}
+.nav .artists-menu .artists-menu-panel{position:absolute;z-index:30;top:calc(100% + 8px);left:0;display:none;width:256px;max-width:calc(100vw - 32px);margin:0;padding:6px;border:1px solid var(--ink);border-radius:0;background:#e5e5e5;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.nav .artists-menu[open]>.artists-menu-panel{display:block}
+.nav .artists-menu .artists-menu-panel ul{display:block;list-style:none;margin:0;padding:0}
+.nav .artists-menu .artists-menu-panel li{display:block;margin:0;padding:0;border:0}
+.nav .artists-menu .artists-menu-panel .artists-menu-all{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.nav .artists-menu .artists-menu-panel a{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 12px!important;color:var(--ink);font-size:15px;line-height:20px;text-align:left;text-decoration:none;white-space:nowrap}
+.nav .artists-menu .artists-menu-panel a:hover{opacity:1;background:var(--day)}
+.nav .artists-menu .artists-menu-panel a:focus-visible,.nav .artists-menu>summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]{background:var(--ink);color:#fff;font-weight:700}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]::after{content:"•";font-weight:400}
+@media(max-width:640px){
+ .nav .artists-menu{position:static}
+ .nav .artists-menu>summary{min-height:32px}
+ .nav .artists-menu .artists-menu-panel{top:100%;left:16px;right:16px;width:auto;max-width:none;margin-top:-4px}
+}
+@media print{.nav .artists-menu .artists-menu-panel{display:none!important}}
+
+/* V2 artist standard: shared top nav */
+.nav .site-home,.nav .pdf-link{display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--soft);white-space:nowrap}
+.nav .pdf-link{text-decoration:underline;text-underline-offset:4px}
+.nav .langs{margin-left:0}
+#next-up[hidden],.links a[hidden]{display:none}
+@media(max-width:640px){.nav .site-home,.nav .pdf-link{font-size:14px;min-height:36px}.nav .pdf-link{margin-left:auto}.links{flex-wrap:wrap;row-gap:0}}
+@media(max-width:680px){
+.nav .links{order:3;width:100%;margin:0;gap:0.45rem 0.7rem;flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+.nav .links::-webkit-scrollbar{display:none}
+.nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
+}
 </style>
 </head>
 <body>
 <nav class="nav in">
   <a class="logo" href="#top">MMUNOZ</a>
-  <a class="back" href="/artists.html" data-t="back">&larr; Artists</a>
+  <a class="site-home" href="/" data-t="siteHome">← Floppy Disko</a>
+  <details class="artists-menu">
+    <summary class="back"><span data-t="artistsMenu" data-en="Artists ▾" data-es="Artistas ▾">Artists ▾</span></summary>
+    <div class="artists-menu-panel">
+      <ul>
+      <li class="artists-menu-all"><a href="/artists.html" data-t="allArtists" data-en="← All Artists" data-es="← Todos los artistas">← All Artists</a></li>
+      <li><a href="/epk/dr-dak/">Dr. Dak</a></li>
+      <li><a href="/epk/hubbble/">Hubbble</a></li>
+      <li><a href="/epk/aitchdub/">Aitchdub</a></li>
+      <li><a href="/epk/mmunoz/" aria-current="page">MMUNOZ</a></li>
+      <li><a href="/epk/synchrolyst/">Synchrolyst</a></li>
+      <li><a href="/epk/dan-tender/">Dan Tender</a></li>
+      <li><a href="/epk/lumonics/">Lumonics</a></li>
+      </ul>
+    </div>
+  </details>
   <div class="links">
-    <a href="#venues" data-t="venues">Venues</a>
+    <a href="#shows" data-t="shows">Shows</a>
     <a href="#mixes" data-t="mixes">Mixes</a>
     <a href="#photos" data-t="photos">Photos</a>
     <a href="#about" data-t="about">About</a>
+    <a href="#booking" data-t="book">Booking</a>
   </div>
+  <a class="pdf-link" href="MMUNOZ_one-pager.pdf" download data-t="pdfLink">One-Pager PDF</a>
   <div class="langs">
     <a href="#en" lang="en" aria-label="English" aria-current="true">EN</a>
     <a href="#es" lang="es" aria-label="Español">ES</a>
@@ -82,12 +136,13 @@ h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bo
 </header>
 <div class="night bar"><div class="in">
   <p>Austin, TX</p>
-  <p>DJ &amp; A&amp;R · <span data-t="style">Disco house, nu-disco</span></p>
+  <p>DJ &amp; A&amp;R</p>
+  <p data-t="style">Disco house, nu-disco</p>
 </div></div>
 
 <main class="in">
-  <section class="row" id="venues">
-    <h2 data-t="venues">Venues</h2>
+  <section class="row" id="shows">
+    <h2 data-t="shows">Shows</h2>
     <div>
       <ul>
       <li><div><b>The Baths</b><span>Austin</span></div></li>
@@ -146,11 +201,11 @@ h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bo
 {
 // English lives in the HTML above. To change a translation, edit it here.
 const T={
-es:{venues:'Escenarios',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
+es:{siteHome:'← Floppy Disko',pdfLink:'PDF de una página',shows:'Shows',venues:'Escenarios',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
 style:'Disco house, nu-disco',milan:'Milán',
 a1:'Nacido en Guatemala y radicado en Austin, Texas, MMUNOZ es un DJ de disco house y nu-disco conocido por sus sets enérgicos y llenos de groove, que mezclan el disco de siempre, sonidos funky y house moderno.',
 a2:'Fundó DISCOTECA, un proyecto personal dedicado a construir un hogar para el disco en Austin y crear una pista de baile donde la gente pueda estar presente, formar conexiones significativas y reunirse a través de la música.',
-back:'← Artistas',subject:'Contratación de MMUNOZ'},
+back:'← Artistas',artistsMenu:'Artistas ▾',allArtists:'← Todos los artistas',subject:'Contratación de MMUNOZ'},
 };
 const els=[...document.querySelectorAll('[data-t]')];
 T.en={subject:'Booking MMUNOZ'};
@@ -167,10 +222,31 @@ const guess=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en';
 show(T[code()]?code():guess);
 addEventListener('hashchange',()=>T[code()]&&show(code()));
 document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  if(!a.hash||!document.querySelector(a.hash))return;
   e.preventDefault();
   if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
 }));
 }
+</script>
+<script>
+(() => {
+  const menu = document.querySelector('.artists-menu');
+  if (!menu) return;
+  const summary = menu.querySelector('summary');
+  document.addEventListener('click', e => {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      summary.focus();
+    }
+  });
+  menu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
+  menu.querySelectorAll('a[aria-current="page"]').forEach(a => a.addEventListener('click', () => { menu.open = false; }));
+})();
 </script>
 </body>
 </html>

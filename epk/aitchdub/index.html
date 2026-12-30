@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
 <title>Aitchdub — Floppy Disko</title>
 <meta name="description" content="Press kit for Aitchdub, a DJ based between Austin, TX and Medellín, playing house, funk, soul and RnB laced with tropical Caribbean and Latin rhythms. Upcoming show, festivals and showcases, clubs and bars, mixes, photos, bio and booking contacts, in English and Spanish.">
 <style>
@@ -46,15 +47,9 @@ li b{font-weight:600;font-size:17px}li span{color:#333}
 li small{display:block;font-style:italic;font-size:16px;color:#333;font-weight:400}
 h3{font-size:17px;font-weight:600;margin:32px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
 h3:first-child{margin-top:8px}
-.next{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:0}
-.next img{width:100%;border-radius:4px}.next p{margin:0 0 4px}.next b{font-size:21px;line-height:1.3;display:block}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;white-space:nowrap;margin-top:12px;border-radius:4px;background:var(--ink);color:#fff;font-weight:500;font-size:16px}
-#next-up[hidden],.links a[hidden]{display:none}
-@media(max-width:640px){.next{grid-template-columns:120px 1fr;gap:16px}}
-#mixes li a b{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
 .shots{display:grid;grid-template-columns:5fr 6.2fr;gap:16px;align-items:start}
 .shot{width:100%;height:auto;border-radius:4px}
-.motto{width:150px;height:auto;margin-top:28px}
+.motto{width:190px;height:auto;margin-top:28px}
 .book p{margin:0}
 .book .big{font-size:22px;font-weight:500}
 .book .more{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
@@ -66,18 +61,77 @@ h3:first-child{margin-top:8px}
 .shots{grid-template-columns:1fr}
 }
 .back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+
+/* Artist switcher */
+.nav{position:relative;z-index:20}
+.nav .artists-menu{position:relative;display:block;flex:none;margin:0}
+.nav .artists-menu>summary{display:flex;align-items:center;justify-content:center;min-height:28px;list-style:none;cursor:pointer;white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent}
+.nav .artists-menu>summary::-webkit-details-marker{display:none}
+.nav .artists-menu>summary::marker{content:""}
+.nav .artists-menu>summary:hover,.nav .artists-menu[open]>summary{color:var(--ink)}
+.nav .artists-menu .artists-menu-panel{position:absolute;z-index:30;top:calc(100% + 8px);left:0;display:none;width:256px;max-width:calc(100vw - 32px);margin:0;padding:6px;border:1px solid var(--ink);border-radius:0;background:#e5e5e5;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.nav .artists-menu[open]>.artists-menu-panel{display:block}
+.nav .artists-menu .artists-menu-panel ul{display:block;list-style:none;margin:0;padding:0}
+.nav .artists-menu .artists-menu-panel li{display:block;margin:0;padding:0;border:0}
+.nav .artists-menu .artists-menu-panel .artists-menu-all{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.nav .artists-menu .artists-menu-panel a{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 12px!important;color:var(--ink);font-size:15px;line-height:20px;text-align:left;text-decoration:none;white-space:nowrap}
+.nav .artists-menu .artists-menu-panel a:hover{opacity:1;background:var(--day)}
+.nav .artists-menu .artists-menu-panel a:focus-visible,.nav .artists-menu>summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]{background:var(--ink);color:#fff;font-weight:700}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]::after{content:"•";font-weight:400}
+@media(max-width:640px){
+ .nav .artists-menu{position:static}
+ .nav .artists-menu>summary{min-height:32px}
+ .nav .artists-menu .artists-menu-panel{top:100%;left:16px;right:16px;width:auto;max-width:none;margin-top:-4px}
+}
+@media print{.nav .artists-menu .artists-menu-panel{display:none!important}}
+.next{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:0}
+.next img{width:100%;border-radius:4px}.next p{margin:0 0 4px}.next b{font-size:21px;line-height:1.3;display:block}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;white-space:nowrap;margin-top:12px;border-radius:4px;background:var(--ink);color:#fff;font-weight:500;font-size:16px}
+@media(max-width:640px){.next{grid-template-columns:120px 1fr;gap:16px}}
+#mixes li a b{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+
+/* V2 artist standard: shared top nav */
+.nav .site-home,.nav .pdf-link{display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--soft);white-space:nowrap}
+.nav .pdf-link{text-decoration:underline;text-underline-offset:4px}
+.nav .langs{margin-left:0}
+#next-up[hidden],.links a[hidden]{display:none}
+@media(max-width:640px){.nav .site-home,.nav .pdf-link{font-size:14px;min-height:36px}.nav .pdf-link{margin-left:auto}.links{flex-wrap:wrap;row-gap:0}}
+@media(max-width:680px){
+.nav .links{order:3;width:100%;margin:0;gap:0.45rem 0.7rem;flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+.nav .links::-webkit-scrollbar{display:none}
+.nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
+}
 </style>
 </head>
 <body>
 <nav class="nav in">
   <a class="logo" href="#top">AITCHDUB</a>
-  <a class="back" href="/artists.html" data-t="back">&larr; Artists</a>
+  <a class="site-home" href="/" data-t="siteHome">← Floppy Disko</a>
+  <details class="artists-menu">
+    <summary class="back"><span data-t="artistsMenu" data-en="Artists ▾" data-es="Artistas ▾">Artists ▾</span></summary>
+    <div class="artists-menu-panel">
+      <ul>
+      <li class="artists-menu-all"><a href="/artists.html" data-t="allArtists" data-en="← All Artists" data-es="← Todos los artistas">← All Artists</a></li>
+      <li><a href="/epk/dr-dak/">Dr. Dak</a></li>
+      <li><a href="/epk/hubbble/">Hubbble</a></li>
+      <li><a href="/epk/aitchdub/" aria-current="page">Aitchdub</a></li>
+      <li><a href="/epk/mmunoz/">MMUNOZ</a></li>
+      <li><a href="/epk/synchrolyst/">Synchrolyst</a></li>
+      <li><a href="/epk/dan-tender/">Dan Tender</a></li>
+      <li><a href="/epk/lumonics/">Lumonics</a></li>
+      </ul>
+    </div>
+  </details>
   <div class="links">
-    <a href="#festivals" data-t="festNav">Festivals</a>
+    <a href="#next-up" data-t="nextNav">Next Up</a>
+    <a href="#shows" data-t="shows">Shows</a>
     <a href="#mixes" data-t="mixes">Mixes</a>
     <a href="#photos" data-t="photos">Photos</a>
     <a href="#about" data-t="about">About</a>
+    <a href="#booking" data-t="book">Booking</a>
   </div>
+  <a class="pdf-link" href="Aitchdub_one-pager.pdf" download data-t="pdfLink">One-Pager PDF</a>
   <div class="langs">
     <a href="#en" lang="en" aria-label="English" aria-current="true">EN</a>
     <a href="#es" lang="es" aria-label="Español">ES</a>
@@ -94,37 +148,33 @@ h3:first-child{margin-top:8px}
 </div></div>
 
 <main class="in">
-  <section class="row" id="next-up">
-    <h2 data-t="nextTitle">Next up</h2>
+  <section class="row" id="next-up" data-expires="2027-01-01">
+    <h2 data-t="nextTitle">Next Up</h2>
     <div>
-      <!-- Next event: change the image, name, venue, link and data-until. It hides itself after data-until. -->
-      <div class="next" id="next" data-until="2027-01-01T02:00:00-06:00">
+      <!-- Next event: change the image, name, venue, link and data-expires. It hides itself from data-expires (local midnight). -->
+      <div class="next" id="next">
         <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback">
         <div>
           <p data-t="nextUp">Next up with Floppy Disko: Thursday, December 31, 8pm to 2am</p>
           <b>Secret Disco: Electric Rodeo</b>
-          <p>Pershing, 2415 E 5th St, Austin</p>
+          <p>Pershing, 2415 E 5th St, Austin, TX</p>
           <a class="btn" href="https://posh.vip/e/new-years-eve-at-pershing" target="_blank" rel="noopener" data-t="tix">Buy tickets</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="row" id="festivals">
-    <h2 data-t="fest">Festivals and showcases</h2>
+  <section class="row" id="shows">
+    <h2 data-t="shows">Shows</h2>
     <div>
+      <h3 data-t="fest">Festivals &amp; Showcases</h3>
       <ul>
         <li><div><b>SXSW Official Showcase, Neon Grotto</b><span>Austin · 2026</span></div></li>
         <li><div><b>Flipside</b><span>Austin · 2025</span></div></li>
         <li><div><b>Vibe Vessel 1st Friday Showcase</b><span>Austin · 2025</span></div></li>
         <li><div><b>SXSW Showcase, Vaquero Taquero</b><span>Austin · 2025</span></div></li>
       </ul>
-    </div>
-  </section>
-
-  <section class="row" id="clubs">
-    <h2 data-t="clubs">Clubs and bars</h2>
-    <div>
+      <h3 data-t="clubs">Clubs &amp; Bars</h3>
       <ul>
         <li><div><b>Lucky Hours</b><span>Foz do Iguaçu, Brasil · 2026</span></div></li>
         <li><div><b>Céu Bar</b><span>Curitiba, Brasil · 2026</span></div></li>
@@ -158,7 +208,7 @@ h3:first-child{margin-top:8px}
     <div>
       <p data-t="a1">Aitchdub hails from Louisiana and was shaped by the club culture of the Bay Area. He started DJing in college radio, then found house music in the Nevada desert and the underground scenes of Oakland, California. He now splits his time between Austin and Medellín.</p>
       <p data-t="a2">He plays house, funk, soul, and RnB, laced with tropical Caribbean and Latin rhythms. His signature style is a Southern-rooted house sound infused with the live energy of salsa, reggae, and cumbia.</p>
-      <img class="motto" src="images/motto.png" alt="Floppy Disko: Keep it floppy, never sloppy">
+      <img class="motto" src="images/floppy-disko-lockup.png" width="635" height="227" alt="Floppy Disko: Keep it floppy, never sloppy">
     </div>
   </section>
 </main>
@@ -181,21 +231,12 @@ h3:first-child{margin-top:8px}
 {
 // English lives in the HTML above. To change a translation, edit it here.
 const T={
-es:{nextTitle:'Próximo show',nextUp:'Próximo con Floppy Disko: jueves 31 de diciembre, de 20:00 a 2:00',tix:'Comprar entradas',festNav:'Festivales',fest:'Festivales y showcases',clubs:'Clubs y bares',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
+es:{siteHome:'← Floppy Disko',pdfLink:'PDF de una página',shows:'Shows',nextNav:'Próximo show',nextTitle:'Próximo show',nextTitle:'Próximo show',nextUp:'Próximo con Floppy Disko: jueves 31 de diciembre, de 20:00 a 2:00',tix:'Comprar entradas',fest:'Festivales y showcases',clubs:'Clubs y bares',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
 style:'House, funk, soul y RnB',
 a1:'Aitchdub es originario de Luisiana y se formó en la cultura de los clubes del Área de la Bahía. Empezó como DJ en la radio universitaria y luego descubrió la música house en el desierto de Nevada y en las escenas underground de Oakland, California. Hoy divide su tiempo entre Austin y Medellín.',
 a2:'Toca house, funk, soul y RnB, con ritmos tropicales del Caribe y de Latinoamérica. Su estilo característico es un house de raíz sureña, con la energía en vivo de la salsa, el reggae y la cumbia.',
-back:'← Artistas',subject:'Contratación de Aitchdub'},
+back:'← Artistas',artistsMenu:'Artistas ▾',allArtists:'← Todos los artistas',subject:'Contratación de Aitchdub'},
 };
-const next=document.getElementById('next');
-const expireNext=()=>{
-  if(Date.now()>new Date(next.dataset.until)){
-    document.getElementById('next-up').hidden=true;
-  }
-};
-expireNext();
-const remaining=new Date(next.dataset.until).getTime()-Date.now();
-if(remaining>=0 && remaining<2147483647)setTimeout(expireNext,remaining+1);
 const els=[...document.querySelectorAll('[data-t]')];
 T.en={subject:'Booking Aitchdub'};
 els.forEach(e=>T.en[e.dataset.t]=e.textContent);
@@ -211,10 +252,52 @@ const guess=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en';
 show(T[code()]?code():guess);
 addEventListener('hashchange',()=>T[code()]&&show(code()));
 document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  if(!a.hash||!document.querySelector(a.hash))return;
   e.preventDefault();
   if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
 }));
 }
+</script>
+<script>
+(() => {
+  const menu = document.querySelector('.artists-menu');
+  if (!menu) return;
+  const summary = menu.querySelector('summary');
+  document.addEventListener('click', e => {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      summary.focus();
+    }
+  });
+  menu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
+  menu.querySelectorAll('a[aria-current="page"]').forEach(a => a.addEventListener('click', () => { menu.open = false; }));
+})();
+</script>
+<script>
+(() => {
+  // Next Up auto-expiry: hides the Next Up section (and its nav link) from data-expires (local midnight) onward.
+  const cards=[...document.querySelectorAll('[data-expires]')];
+  if(!cards.length) return;
+  const check=()=>{
+    const now=Date.now(); let nextAt=Infinity;
+    cards.forEach(c=>{
+      const [y,m,d]=c.dataset.expires.split('-').map(Number);
+      const at=new Date(y,m-1,d).getTime();
+      const gone=now>=at;
+      c.hidden=gone;
+      document.querySelectorAll('.links a[href="#'+c.id+'"]').forEach(a=>a.hidden=gone);
+      if(!gone) nextAt=Math.min(nextAt,at);
+    });
+    const wait=nextAt-Date.now();
+    if(wait>0 && wait<2147483647) setTimeout(check,wait+1);
+  };
+  check();
+})();
 </script>
 </body>
 </html>

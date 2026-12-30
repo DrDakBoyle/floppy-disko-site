@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
 <title>HUBBBLE — Floppy Disko</title>
 <meta name="description" content="Press kit for HUBBBLE (David Huber), Austin-based DJ, producer and Raund Haus co-founder with Floppy Disko. Venues, mixes, photos, bio and booking contacts, in English and Spanish.">
 <style>
@@ -66,20 +67,72 @@ h3:first-child{margin-top:0}
   .row{break-inside:avoid}
 }
 .back{font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;margin-right:18px}
+
+/* Artist switcher */
+.nav{position:relative;z-index:20}
+.nav .artists-menu{position:relative;display:block;flex:none;margin:0}
+.nav .artists-menu>summary{display:flex;align-items:center;justify-content:center;min-height:28px;list-style:none;cursor:pointer;white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent}
+.nav .artists-menu>summary::-webkit-details-marker{display:none}
+.nav .artists-menu>summary::marker{content:""}
+.nav .artists-menu>summary:hover,.nav .artists-menu[open]>summary{color:var(--ink)}
+.nav .artists-menu .artists-menu-panel{position:absolute;z-index:30;top:calc(100% + 8px);left:0;display:none;width:256px;max-width:calc(100vw - 32px);margin:0;padding:6px;border:1px solid var(--ink);border-radius:0;background:#e5e5e5;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.nav .artists-menu[open]>.artists-menu-panel{display:block}
+.nav .artists-menu .artists-menu-panel ul{display:block;list-style:none;margin:0;padding:0}
+.nav .artists-menu .artists-menu-panel li{display:block;margin:0;padding:0;border:0}
+.nav .artists-menu .artists-menu-panel .artists-menu-all{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.nav .artists-menu .artists-menu-panel a{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 12px!important;color:var(--ink);font-size:15px;line-height:20px;text-align:left;text-decoration:none;white-space:nowrap}
+.nav .artists-menu .artists-menu-panel a:hover{opacity:1;background:var(--day)}
+.nav .artists-menu .artists-menu-panel a:focus-visible,.nav .artists-menu>summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]{background:var(--ink);color:#fff;font-weight:700}
+.nav .artists-menu .artists-menu-panel a[aria-current="page"]::after{content:"•";font-weight:400}
+@media(max-width:640px){
+ .nav .artists-menu{position:static}
+ .nav .artists-menu>summary{min-height:32px}
+ .nav .artists-menu .artists-menu-panel{top:100%;left:16px;right:16px;width:auto;max-width:none;margin-top:-4px}
+}
+@media print{.nav .artists-menu .artists-menu-panel{display:none!important}}
+
+/* V2 artist standard: shared top nav */
+.nav .site-home,.nav .pdf-link{display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--soft);white-space:nowrap}
+.nav .pdf-link{text-decoration:underline;text-underline-offset:4px}
+.nav .langs{margin-left:0}
+#next-up[hidden],.links a[hidden]{display:none}
+@media(max-width:640px){.nav .site-home,.nav .pdf-link{font-size:14px;min-height:36px}.nav .pdf-link{margin-left:auto}.links{flex-wrap:wrap;row-gap:0}}
+@media(max-width:680px){
+.nav .links{order:3;width:100%;margin:0;gap:0.45rem 0.7rem;flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+.nav .links::-webkit-scrollbar{display:none}
+.nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
+}
 </style>
 </head>
 <body id="top">
 
 <header class="in nav">
   <a class="logo" href="#top">HUBBBLE</a>
-  <a class="back" href="/artists.html" data-t="back">&larr; Artists</a>
+  <a class="site-home" href="/" data-t="siteHome">← Floppy Disko</a>
+  <details class="artists-menu">
+    <summary class="back"><span data-t="artistsMenu" data-en="Artists ▾" data-es="Artistas ▾">Artists ▾</span></summary>
+    <div class="artists-menu-panel">
+      <ul>
+      <li class="artists-menu-all"><a href="/artists.html" data-t="allArtists" data-en="← All Artists" data-es="← Todos los artistas">← All Artists</a></li>
+      <li><a href="/epk/dr-dak/">Dr. Dak</a></li>
+      <li><a href="/epk/hubbble/" aria-current="page">Hubbble</a></li>
+      <li><a href="/epk/aitchdub/">Aitchdub</a></li>
+      <li><a href="/epk/mmunoz/">MMUNOZ</a></li>
+      <li><a href="/epk/synchrolyst/">Synchrolyst</a></li>
+      <li><a href="/epk/dan-tender/">Dan Tender</a></li>
+      <li><a href="/epk/lumonics/">Lumonics</a></li>
+      </ul>
+    </div>
+  </details>
   <div class="links">
-    <a href="#events" data-t="events">Events</a>
+    <a href="#shows" data-t="shows">Shows</a>
     <a href="#mixes" data-t="mixes">Mixes</a>
     <a href="#photos" data-t="photos">Photos</a>
     <a href="#about" data-t="about">About</a>
     <a href="#booking" data-t="book">Booking</a>
   </div>
+  <a class="pdf-link" href="HUBBBLE_one-pager.pdf" download data-t="pdfLink">One-Pager PDF</a>
   <div class="langs" aria-label="Language">
     <a href="#en" aria-current="true">EN</a>
     <a href="#es">ES</a>
@@ -92,16 +145,15 @@ h3:first-child{margin-top:0}
 </section>
 
 <section class="night bar"><div class="in">
+  <p>Austin, TX</p>
   <p data-t="roles">DJ, Producer · Raund Haus Co-Founder</p>
   <p data-t="style">Soulful groove · Tracks &amp; records</p>
-  <p>Austin, TX</p>
 </div></section>
 
 <main class="in">
-  <section class="row" id="events">
-    <h2 data-t="events">Events</h2>
+  <section class="row" id="shows">
+    <h2 data-t="shows">Shows</h2>
     <div>
-      <h3 data-t="clubs">Clubs and bars</h3>
       <ul>
         <li><div><b>Marlow</b><span>Austin · 2025, 2026</span></div></li>
         <li><div><b>Kitty Cohen’s</b><span>Austin · 2026</span></div></li>
@@ -163,7 +215,6 @@ h3:first-child{margin-top:0}
       <a href="https://soundcloud.com/hubbble" target="_blank" rel="noopener">SoundCloud</a>
       <a href="https://www.mixcloud.com/davidhuber9083/" target="_blank" rel="noopener">Mixcloud</a>
       <a href="https://www.instagram.com/floppy_disko/" target="_blank" rel="noopener">@floppy_disko</a>
-      <a href="https://www.floppydisko.com" target="_blank" rel="noopener">www.floppydisko.com</a>
     </div>
   </div>
 </div></footer>
@@ -171,14 +222,14 @@ h3:first-child{margin-top:0}
 <script>
 {
 const T={
-es:{events:'Eventos',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
+es:{siteHome:'← Floppy Disko',pdfLink:'PDF de una página',shows:'Shows',events:'Eventos',mixes:'Mixes',photos:'Fotos',about:'Bio',book:'Contratación',
 roles:'DJ, productor · Cofundador de Raund Haus',style:'Groove y soul · Temas y vinilos',
 clubs:'Clubs y bares',
 a1:'Hubbble mezcla una combinación ecléctica de transmisiones cargadas de groove. Actualmente reside en Austin, Texas; anteriormente pasó temporadas en Los Ángeles, el Medio Oeste y Carolina del Norte.',
 a2:'Mientras vivía en Durham, Hubbble ayudó a fundar y dirigir el sello y ciclo de eventos Raund Haus, y actualmente colabora en la producción de festivales de música por todo Estados Unidos.',
 a3:'Siempre buscando ser un faro de luz en medio de tanta mierda, el objetivo de Hubbble es hacerte mover la cabeza y acelerar el corazón con temazos llenos de soul de su colección de temas y discos.',
 b1:'Clubs, festivales, eventos privados y acciones de marca. Se puede contratar un solo set o una noche completa de Floppy Disko.',
-b2:'Para una respuesta más rápida, indica fecha, sala, asistencia prevista, duración del set y presupuesto.',back:'← Artistas',subject:'Contratación de HUBBBLE'},
+b2:'Para una respuesta más rápida, indica fecha, sala, asistencia prevista, duración del set y presupuesto.',back:'← Artistas',artistsMenu:'Artistas ▾',allArtists:'← Todos los artistas',subject:'Contratación de HUBBBLE'},
 };
 const els=[...document.querySelectorAll('[data-t]')];
 T.en={subject:'Booking HUBBBLE'};
@@ -195,10 +246,31 @@ const guess=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en';
 show(T[code()]?code():guess);
 addEventListener('hashchange',()=>T[code()]&&show(code()));
 document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListener('click',e=>{
+  if(!a.hash||!document.querySelector(a.hash))return;
   e.preventDefault();
   if(a.hash==='#top')scrollTo({top:0});else document.querySelector(a.hash).scrollIntoView();
 }));
 }
+</script>
+<script>
+(() => {
+  const menu = document.querySelector('.artists-menu');
+  if (!menu) return;
+  const summary = menu.querySelector('summary');
+  document.addEventListener('click', e => {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      summary.focus();
+    }
+  });
+  menu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
+  menu.querySelectorAll('a[aria-current="page"]').forEach(a => a.addEventListener('click', () => { menu.open = false; }));
+})();
 </script>
 </body>
 </html>
