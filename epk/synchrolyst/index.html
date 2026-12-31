@@ -108,6 +108,10 @@ h3:first-child{margin-top:8px}
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
 }
+.posters > picture{display:block;flex:none;align-self:flex-start;scroll-snap-align:start}
+.posters > picture > img{height:clamp(260px,32vw,360px)}
+.next > picture{display:block;width:100%}
+.next picture > img{height:auto}
 </style>
 </head>
 <body>
@@ -160,7 +164,7 @@ h3:first-child{margin-top:8px}
     <h2 data-t="nextTitle">Next Up</h2>
     <div>
       <div class="next" id="next">
-        <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster for New Year's Eve at Pershing, Austin">
+        <picture><source type="image/webp" srcset="images/optimized/poster-electric-rodeo-576.webp 576w" sizes="150px"><img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster for New Year's Eve at Pershing, Austin" width="640" height="801" loading="lazy" decoding="async"></picture>
         <div>
           <p data-t="nextUp">Next up: Thursday, December 31, 8pm to 2am</p>
           <b>Secret Disco: Electric Rodeo</b>
@@ -196,7 +200,7 @@ h3:first-child{margin-top:8px}
   </section>
 
   <div class="posters" tabindex="0" role="region" aria-label="Posters">
-    <img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year's Eve at Pershing, 2026">
+    <picture><source type="image/webp" srcset="images/optimized/poster-electric-rodeo-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.57vw, 288px"><img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year's Eve at Pershing, 2026" width="640" height="801" loading="lazy" decoding="async"></picture>
     <img src="images/poster-funky-friday-dec26.jpg" alt="Poster: frequency: Funky Friday at LIV! Houston, December 2026">
     <img src="images/poster-sxsw-showcase.jpg" alt="Poster: Floppy Disko Official SXSW Showcase at Neon Grotto, 2026">
     <img src="images/poster-sxsw-artist.jpg" alt="Poster: Synchrolyst SXSW Official Artist, 2026">

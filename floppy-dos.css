@@ -80,7 +80,8 @@ a:hover, a:focus-visible, button:hover, button:focus-visible {
 
 /* Upcoming event */
 .event { display: grid; grid-template-columns: 320px 1fr; gap: 32px; align-items: start; }
-.event img { width: 100%; }
+.event img { width: 100%; height: auto; }
+.event picture, .posters picture { display: block; }
 .event h3 { font-size: 32px; line-height: 36px; color: var(--yellow); margin-bottom: 24px; text-wrap: balance; }
 .event dl { display: grid; grid-template-columns: 8ch 1fr; margin: 0 0 24px; }
 .event dt { color: var(--purple); }
@@ -444,3 +445,41 @@ button:disabled, button:disabled:hover { background: var(--dim); color: var(--sc
 
 .keycap:first-child:last-child { margin: 0; }
 .view-exe .keycap:last-child { margin-right: 0; margin-left: 8px; }
+
+/* Title intro (title-anim.js): the leading block cursor, and the pre-draw hold that keeps the logo box. */
+.ascii .t-cursor { font-weight: normal; color: var(--yellow); }
+html.fd-title-wait .ascii { visibility: hidden; }
+
+/* DOS boot sequence: keep every box in place; opacity keeps the menu links focusable and readable to screen readers. */
+html.fd-title-wait .ascii ~ *, html.fd-boot .fd-hide { opacity: 0; pointer-events: none; }
+.fd-ghost, .fd-caret { font-weight: normal; color: transparent; }
+.fd-caret { position: relative; }
+.fd-caret::after {
+  content: ""; position: absolute; left: 0; top: 50%; width: 1ch; height: 16px;
+  transform: translateY(-50%); background: var(--text); animation: blink 0.968s steps(1) infinite;
+}
+.fd-after { display: inline-block; width: 0; height: 16px; }
+/* Yellow motto cursor, matching the logo's drawing cursor; zero-width inline anchor preserves wrapping. */
+.motto .fd-caret::after { background: var(--yellow); animation: none; opacity: 1; }
+.motto .motto-cursor::after { animation: motto-blink 1060ms steps(1, end) infinite; }
+@keyframes motto-blink {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motto .fd-caret::after { animation: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.fd-title-wait .ascii { visibility: visible; }
+  html.fd-title-wait .ascii ~ *, html.fd-boot .fd-hide { opacity: 1; pointer-events: auto; }
+}
+
+/* Ambient logo motion (logo-motion.js) */
+.ascii .fd-row{display:inline-block}
+.ascii.fd-wobble .fd-row{animation:fd-wobble 3.871s ease-in-out infinite;animation-delay:calc(var(--y)*-.22s)}
+html.fd-motion-paused .ascii.fd-wobble .fd-row{animation-play-state:paused}
+@keyframes fd-wobble{0%,100%{transform:translateX(0)}25%{transform:translateX(.45ch)}75%{transform:translateX(-.45ch)}}
+.ascii .fd-tw-c{color:var(--text)}.ascii .fd-tw-y{color:var(--yellow)}
+.fd-record{position:absolute;margin:0;left:calc(50% + 236px);top:486px;font:12px/12px "FD VGA",monospace;white-space:pre;}
+.fd-record b{font-weight:normal}.r-p{color:var(--purple)}.r-y{color:var(--yellow)}.r-w{color:#fff}.r-g{color:#7a2f9a}.r-k{color:#000}
+@media (max-width:720px){.fd-record{display:none}}

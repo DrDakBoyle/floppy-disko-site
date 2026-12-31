@@ -191,6 +191,8 @@ img, svg { max-width: 100%; display: block; }
   }
 }
 
+.poster .poster-picture { position: absolute; inset: 0; }
+.upcoming-event > picture { display: block; }
 .poster img {
   position: absolute;
   inset: 0;
@@ -557,6 +559,7 @@ img, svg { max-width: 100%; display: block; }
 }
 
 .upcoming-event-flyer {
+  height: auto;
   max-width: 280px;
   width: 100%;
   border-radius: 4px;

@@ -25,6 +25,153 @@
     return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
   }
 
+  /* Optimized poster copies; newly added posters still use their uploaded file. */
+  var optimizedPosters = {
+    "261231-electric-rodeo-pershing.jpg": {
+        "w": 818,
+        "h": 1024,
+        "jpg": "/images/posters/optimized/261231-electric-rodeo-pershing-640.jpg",
+        "webp": "/images/posters/optimized/261231-electric-rodeo-pershing-640.webp 640w",
+        "jpeg": "/images/posters/optimized/261231-electric-rodeo-pershing-640.jpg 640w"
+    },
+    "261010-big-house-stardust.jpg": {
+        "w": 1122,
+        "h": 1402,
+        "jpg": "/images/posters/optimized/261010-big-house-stardust-462.jpg",
+        "webp": "/images/posters/optimized/261010-big-house-stardust-462.webp 462w, /images/posters/optimized/261010-big-house-stardust-view-1025.webp 1025w",
+        "jpeg": "/images/posters/optimized/261010-big-house-stardust-462.jpg 462w"
+    },
+    "260815-secret-secret-disco.png": {
+        "w": 1080,
+        "h": 1440,
+        "jpg": "/images/posters/optimized/260815-secret-secret-disco-432.jpg",
+        "webp": "/images/posters/optimized/260815-secret-secret-disco-432.webp 432w, /images/posters/optimized/260815-secret-secret-disco-view-960.webp 960w",
+        "jpeg": "/images/posters/optimized/260815-secret-secret-disco-432.jpg 432w, /images/posters/optimized/260815-secret-secret-disco-view-960.jpg 960w"
+    },
+    "260814-farewell-to-marlow.png": {
+        "w": 900,
+        "h": 1200,
+        "jpg": "/images/posters/optimized/260814-farewell-to-marlow-432.jpg",
+        "webp": "/images/posters/optimized/260814-farewell-to-marlow-432.webp 432w, /images/posters/optimized/260814-farewell-to-marlow-view-900.webp 900w",
+        "jpeg": "/images/posters/optimized/260814-farewell-to-marlow-432.jpg 432w, /images/posters/optimized/260814-farewell-to-marlow-view-900.jpg 900w"
+    },
+    "260808-kitty-cohens.png": {
+        "w": 2160,
+        "h": 2880,
+        "jpg": "/images/posters/optimized/260808-kitty-cohens-432.jpg",
+        "webp": "/images/posters/optimized/260808-kitty-cohens-432.webp 432w, /images/posters/optimized/260808-kitty-cohens-view-960.webp 960w",
+        "jpeg": "/images/posters/optimized/260808-kitty-cohens-432.jpg 432w, /images/posters/optimized/260808-kitty-cohens-view-960.jpg 960w"
+    },
+    "260717-hush-hush-stardust.jpg": {
+        "w": 2048,
+        "h": 2048,
+        "jpg": "/images/posters/optimized/260717-hush-hush-stardust-576.jpg",
+        "webp": "/images/posters/optimized/260717-hush-hush-stardust-576.webp 576w, /images/posters/optimized/260717-hush-hush-stardust-view-1280.webp 1280w",
+        "jpeg": "/images/posters/optimized/260717-hush-hush-stardust-576.jpg 576w, /images/posters/optimized/260717-hush-hush-stardust-view-1280.jpg 1280w"
+    },
+    "260604-east-end-first-thursday.png": {
+        "w": 1080,
+        "h": 1350,
+        "jpg": "/images/posters/optimized/260604-east-end-first-thursday-462.jpg",
+        "webp": "/images/posters/optimized/260604-east-end-first-thursday-462.webp 462w, /images/posters/optimized/260604-east-end-first-thursday-view-1024.webp 1024w",
+        "jpeg": "/images/posters/optimized/260604-east-end-first-thursday-462.jpg 462w, /images/posters/optimized/260604-east-end-first-thursday-view-1024.jpg 1024w"
+    },
+    "260321-marlow-dak-hubbble.png": {
+        "w": 1170,
+        "h": 1468,
+        "jpg": "/images/posters/optimized/260321-marlow-dak-hubbble-460.jpg",
+        "webp": "/images/posters/optimized/260321-marlow-dak-hubbble-460.webp 460w, /images/posters/optimized/260321-marlow-dak-hubbble-view-1021.webp 1021w",
+        "jpeg": "/images/posters/optimized/260321-marlow-dak-hubbble-460.jpg 460w, /images/posters/optimized/260321-marlow-dak-hubbble-view-1021.jpg 1021w"
+    },
+    "260315-SXSW-NeonGrotto.jpg": {
+        "w": 922,
+        "h": 1152,
+        "jpg": "/images/posters/optimized/260315-SXSW-NeonGrotto-462.jpg",
+        "webp": "/images/posters/optimized/260315-SXSW-NeonGrotto-462.webp 462w",
+        "jpeg": "/images/posters/optimized/260315-SXSW-NeonGrotto-462.jpg 462w"
+    },
+    "260213-marlow-what-is-love.png": {
+        "w": 1067,
+        "h": 1334,
+        "jpg": "/images/posters/optimized/260213-marlow-what-is-love-462.jpg",
+        "webp": "/images/posters/optimized/260213-marlow-what-is-love-462.webp 462w, /images/posters/optimized/260213-marlow-what-is-love-view-1024.webp 1024w",
+        "jpeg": "/images/posters/optimized/260213-marlow-what-is-love-462.jpg 462w, /images/posters/optimized/260213-marlow-what-is-love-view-1024.jpg 1024w"
+    },
+    "260109-cosmic-pickle.png": {
+        "w": 1080,
+        "h": 1080,
+        "jpg": "/images/posters/optimized/260109-cosmic-pickle-576.jpg",
+        "webp": "/images/posters/optimized/260109-cosmic-pickle-576.webp 576w, /images/posters/optimized/260109-cosmic-pickle-view-1080.webp 1080w",
+        "jpeg": "/images/posters/optimized/260109-cosmic-pickle-576.jpg 576w, /images/posters/optimized/260109-cosmic-pickle-view-1080.jpg 1080w"
+    },
+    "251126-flower-shop-flopsgiving.png": {
+        "w": 1200,
+        "h": 1600,
+        "jpg": "/images/posters/optimized/251126-flower-shop-flopsgiving-432.jpg",
+        "webp": "/images/posters/optimized/251126-flower-shop-flopsgiving-432.webp 432w, /images/posters/optimized/251126-flower-shop-flopsgiving-view-960.webp 960w",
+        "jpeg": "/images/posters/optimized/251126-flower-shop-flopsgiving-432.jpg 432w, /images/posters/optimized/251126-flower-shop-flopsgiving-view-960.jpg 960w"
+    },
+    "251121-marlow-jay-theret.png": {
+        "w": 1080,
+        "h": 1350,
+        "jpg": "/images/posters/optimized/251121-marlow-jay-theret-462.jpg",
+        "webp": "/images/posters/optimized/251121-marlow-jay-theret-462.webp 462w, /images/posters/optimized/251121-marlow-jay-theret-view-1024.webp 1024w",
+        "jpeg": "/images/posters/optimized/251121-marlow-jay-theret-462.jpg 462w, /images/posters/optimized/251121-marlow-jay-theret-view-1024.jpg 1024w"
+    },
+    "251116-sable-miami.png": {
+        "w": 1080,
+        "h": 1350,
+        "jpg": "/images/posters/optimized/251116-sable-miami-462.jpg",
+        "webp": "/images/posters/optimized/251116-sable-miami-462.webp 462w, /images/posters/optimized/251116-sable-miami-view-1024.webp 1024w",
+        "jpeg": "/images/posters/optimized/251116-sable-miami-462.jpg 462w, /images/posters/optimized/251116-sable-miami-view-1024.jpg 1024w"
+    },
+    "251108-pinkshark-san-antonio.png": {
+        "w": 1080,
+        "h": 1350,
+        "jpg": "/images/posters/optimized/251108-pinkshark-san-antonio-462.jpg",
+        "webp": "/images/posters/optimized/251108-pinkshark-san-antonio-462.webp 462w, /images/posters/optimized/251108-pinkshark-san-antonio-view-1024.webp 1024w",
+        "jpeg": "/images/posters/optimized/251108-pinkshark-san-antonio-462.jpg 462w, /images/posters/optimized/251108-pinkshark-san-antonio-view-1024.jpg 1024w"
+    },
+    "ACL-25.png": {
+        "w": 1180,
+        "h": 1520,
+        "jpg": "/images/posters/optimized/ACL-25-448.jpg",
+        "webp": "/images/posters/optimized/ACL-25-448.webp 448w, /images/posters/optimized/ACL-25-view-994.webp 994w",
+        "jpeg": "/images/posters/optimized/ACL-25-448.jpg 448w, /images/posters/optimized/ACL-25-view-994.jpg 994w"
+    },
+    "Roo 25.png": {
+        "w": 942,
+        "h": 1190,
+        "jpg": "/images/posters/optimized/Roo%2025-456.jpg",
+        "webp": "/images/posters/optimized/Roo%2025-456.webp 456w, /images/posters/optimized/Roo%2025-view-942.webp 942w",
+        "jpeg": "/images/posters/optimized/Roo%2025-456.jpg 456w, /images/posters/optimized/Roo%2025-view-942.jpg 942w"
+    }
+};
+
+  function posterImage(e, upcoming, alt) {
+    var src = "/images/posters/" + encodeURI(e.poster);
+    var o = Object.prototype.hasOwnProperty.call(optimizedPosters, e.poster) ? optimizedPosters[e.poster] : null;
+    var attrs = { src: src, alt: alt };
+    if (upcoming) attrs["class"] = "upcoming-event-flyer";
+    else attrs.loading = "lazy";
+    if (!o) return hideOnError(el("img", attrs));
+    var ratio = o.w / o.h;
+    var cover = Math.max(1, ratio * 4 / 3);
+    function pc(n) { return Math.round(n * cover * 10) / 10 + "vw"; }
+    var sizes = upcoming ? "min(280px, 100vw)" :
+      "(max-width: 400px) " + pc(100) + ", (max-width: 700px) " + pc(50) + ", " + pc(25);
+    attrs.src = o.jpg;
+    attrs.srcset = o.jpeg;
+    attrs.sizes = sizes;
+    attrs.width = o.w;
+    attrs.height = o.h;
+    attrs.decoding = "async";
+    var pic = el("picture", upcoming ? {} : { "class": "poster-picture" });
+    pic.appendChild(el("source", { type: "image/webp", srcset: o.webp, sizes: sizes }));
+    pic.appendChild(hideOnError(el("img", attrs)));
+    return pic;
+  }
+
   /* ---------- Events (homepage) ---------- */
   function renderEvents() {
     var upcomingBox = document.getElementById("upcoming-events");
@@ -60,7 +207,7 @@
         var src = "/images/posters/" + encodeURI(e.poster);
         upcomingBox.appendChild(el("div", { "class": "upcoming-event" }, [
           el("p", { "class": "upcoming-event-title", text: e.title || e.label || "" }),
-          hideOnError(el("img", { src: src, alt: e.alt || e.title || "", "class": "upcoming-event-flyer" })),
+          posterImage(e, true, e.alt || e.title || ""),
           el("p", { "class": "upcoming-event-venue", text: e.details || "" }),
           e.tickets ? el("a", { "class": "upcoming-event-link", href: e.tickets, target: "_blank", rel: "noopener", text: "Tickets" }) : null
         ]));
@@ -71,7 +218,7 @@
       past.forEach(function (e) {
         var src = "/images/posters/" + encodeURI(e.poster);
         historyBox.appendChild(el("div", { "class": "poster" }, [
-          hideOnError(el("img", { src: src, alt: e.alt || e.label || "", loading: "lazy" })),
+          posterImage(e, false, e.alt || e.label || ""),
           el("span", { "class": "poster-label", text: e.label || "" })
         ]));
       });

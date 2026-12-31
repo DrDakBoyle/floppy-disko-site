@@ -103,6 +103,10 @@ h3:first-child{margin-top:0}
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
 }
+.posters > picture{display:block;flex:none;align-self:flex-start;scroll-snap-align:start}
+.posters > picture > img{height:clamp(220px,30vw,310px)}
+.next > picture{display:block;width:100%}
+.next picture > img{height:auto}
 </style>
 </head>
 <body id="top">
@@ -163,11 +167,11 @@ h3:first-child{margin-top:0}
     </div>
   </section>
   <div class="posters" tabindex="0" role="region" aria-label="Posters">
-    <img src="images/poster-kitty-cohens.jpg" alt="Poster: Floppy Disko presents Hubbble, Dr. Dak, and Jay Theret at Kitty Cohen’s, August 2026">
-    <img src="images/poster-east-end.jpg" alt="Poster: Floppy Disko First Thursday with Fantoma, Hubbble, Whoisshe, and Dr. Dak at East End Ballroom, June 2026">
-    <img src="images/poster-marlow-mar26.jpg" alt="Poster: Floppy Disko presents Dr. Dak and Hubbble at Marlow, March 2026">
-    <img src="images/poster-marlow-nov25.jpg" alt="Poster: Floppy Disko presents Dr. Dak, Hubbble, and Jay Theret at Marlow, November 2025">
-    <img src="images/poster-sable.jpg" alt="Poster: Floppy Disko Miami Edition with Dr. Dak, Hubbble, Synchrolyst, and Segovia at Sable, November 2025">
+    <picture><source type="image/webp" srcset="images/optimized/poster-kitty-cohens-466.webp 466w" sizes="(max-width: 710px) 165px, (max-width: 1034px) 22.51vw, 233px"><img src="images/optimized/poster-kitty-cohens-466.jpg" alt="Poster: Floppy Disko presents Hubbble, Dr. Dak, and Jay Theret at Kitty Cohen’s, August 2026" width="640" height="853" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-east-end-496.webp 496w" sizes="(max-width: 710px) 176px, (max-width: 1034px) 24.0vw, 248px"><img src="images/optimized/poster-east-end-496.jpg" alt="Poster: Floppy Disko First Thursday with Fantoma, Hubbble, Whoisshe, and Dr. Dak at East End Ballroom, June 2026" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-marlow-mar26-496.webp 496w" sizes="(max-width: 710px) 175px, (max-width: 1034px) 23.91vw, 247px"><img src="images/optimized/poster-marlow-mar26-496.jpg" alt="Poster: Floppy Disko presents Dr. Dak and Hubbble at Marlow, March 2026" width="640" height="803" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-marlow-nov25-496.webp 496w" sizes="(max-width: 710px) 176px, (max-width: 1034px) 24.0vw, 248px"><img src="images/poster-marlow-nov25.jpg" alt="Poster: Floppy Disko presents Dr. Dak, Hubbble, and Jay Theret at Marlow, November 2025" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/avif" srcset="images/optimized/poster-sable-496.avif 496w" sizes="(max-width: 710px) 176px, (max-width: 1034px) 24.0vw, 248px"><source type="image/webp" srcset="images/optimized/poster-sable-496.webp 496w" sizes="(max-width: 710px) 176px, (max-width: 1034px) 24.0vw, 248px"><img src="images/poster-sable.jpg" alt="Poster: Floppy Disko Miami Edition with Dr. Dak, Hubbble, Synchrolyst, and Segovia at Sable, November 2025" width="640" height="800" loading="lazy" decoding="async"></picture>
   </div>
 
   <section class="row" id="mixes">

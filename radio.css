@@ -1,0 +1,86 @@
+/* RADIO.EXE - Floppy Disko Radio prototype. Depends on floppy-dos.css for the palette and font. */
+.radio { max-width: 760px; margin: 28px 0 0; padding: 20px 16px 16px; overflow-wrap: anywhere; }
+.radio .rd-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 2ch; margin-bottom: 16px; }
+.rd-power { background: var(--purple); color: var(--screen); padding: 6px 1ch; }
+.radio[data-state="off"] .rd-power { animation: rd-attract 1.6s steps(1) infinite; }
+@keyframes rd-attract { 50% { background: var(--yellow); } }
+.rd-live { color: var(--dim); }
+.radio[data-state="playing"] .rd-live, .radio[data-state="tuning"] .rd-live, .radio[data-state="loading"] .rd-live { color: #ff5555; }
+.radio[data-state="playing"] .rd-live { animation: rd-blink 1.2s steps(1) infinite; }
+@keyframes rd-blink { 50% { opacity: .25; } }
+.rd-clock { margin-left: auto; color: var(--dim); }
+
+.rd-screen { position: relative; border: 1px solid var(--purple); padding: 12px 2ch; min-height: 240px; background: #050008; }
+.rd-freq-row { display: flex; align-items: baseline; gap: 0; }
+.rd-freq { font-size: 48px; line-height: 52px; color: var(--yellow); letter-spacing: 1px; }
+.rd-unit { color: var(--yellow); font-size: 24px; }
+.rd-stereo { margin-left: auto; color: var(--purple); }
+.radio[data-state="off"] .rd-freq, .radio[data-state="off"] .rd-unit { color: var(--dim); }
+.rd-station { font-size: 24px; line-height: 30px; color: var(--text); margin: 4px 0 12px; }
+.rd-now { display: grid; grid-template-columns: 13ch 1fr; margin: 0 0 12px; }
+.rd-now dt { color: var(--purple); }
+.rd-now dd { margin: 0; }
+.rd-progress { height: 16px; border: 1px solid var(--purple); padding: 2px; }
+.rd-progress span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--yellow) 0 6px, transparent 6px 8px); }
+.rd-times { display: flex; justify-content: space-between; color: var(--dim); margin-top: 2px; }
+.rd-snow { position: absolute; inset: 0; margin: 0; padding: 4px; overflow: hidden; background: #050008;
+  color: var(--text); font: inherit; font-size: 14px; line-height: 14px; white-space: pre; }
+
+.rd-dial-wrap { margin-top: 16px; }
+.rd-dial { border: 1px solid var(--purple); padding: 6px 0; cursor: ew-resize; touch-action: pan-y; user-select: none; overflow: hidden; }
+.rd-dial:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.rd-scale { margin: 0; font: inherit; line-height: 20px; white-space: pre; color: var(--text); overflow: hidden; }
+.rd-scale .needle { color: var(--yellow); }
+.rd-scale .tick-st { color: var(--purple); }
+.rd-tune { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.rd-btn { background: transparent; color: var(--yellow); padding: 6px 1ch; }
+.rd-btn:hover, .rd-btn:focus-visible { background: var(--yellow); color: var(--screen); }
+
+.rd-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+.rd-preset { background: transparent; color: var(--text); border: 1px solid var(--purple); padding: 4px 1ch; text-align: left; line-height: 20px; min-width: 0; }
+.rd-preset b { display: block; font-weight: normal; color: var(--yellow); }
+.rd-preset span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-preset[aria-pressed="true"] { background: var(--purple); color: var(--screen); }
+.rd-preset[aria-pressed="true"] b { color: var(--screen); }
+.rd-preset:hover, .rd-preset:focus-visible { background: var(--yellow); color: var(--screen); }
+.rd-preset:hover b, .rd-preset:focus-visible b { color: var(--screen); }
+
+.rd-status { margin: 16px 0 0; color: var(--text); max-width: none; }
+.rd-error { margin: 4px 0 0; color: var(--yellow); max-width: none; }
+.rd-source { margin-top: 20px; border-top: 1px solid var(--purple); padding-top: 12px; }
+.rd-source.needs-tap { border: 2px solid var(--yellow); padding: 10px; }
+.rd-source-head { color: var(--purple); margin-bottom: 8px; }
+.rd-frames { position: relative; }
+.rd-frame { display: none; }
+.rd-frame.is-active { display: block; }
+.rd-frame iframe { display: block; border: 0; max-width: 100%; }
+.rd-frame-sc iframe, .rd-frame-mc iframe { width: 100%; height: 166px; }
+.rd-frame-yt iframe { width: 320px; height: 200px; }
+.rd-frame-idle { border: 1px dashed var(--dim); color: var(--dim); padding: 24px 2ch; }
+.rd-frames.has-source .rd-frame-idle { display: none; }
+.rd-credit { margin: 8px 0 0; color: var(--dim); max-width: none; }
+.rd-credit a { text-decoration: underline; }
+.rd-help { margin-top: 16px; color: var(--dim); }
+.rd-help summary { cursor: pointer; color: var(--purple); }
+.rd-help ul { margin: 8px 0 0; padding-left: 2ch; }
+
+@media (max-width: 560px) {
+  .radio { padding: 18px 8px 12px; }
+  .rd-screen { padding: 10px 1ch; }
+  .rd-freq { font-size: 40px; line-height: 44px; }
+  .rd-now { grid-template-columns: 1fr; }
+  .rd-now dd { margin-bottom: 6px; }
+  .rd-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-clock { margin-left: 0; }
+  .rd-frame-yt iframe { width: 300px; max-width: 100%; height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio[data-state="off"] .rd-power, .radio[data-state="playing"] .rd-live { animation: none; }
+}
+
+.rd-scale .tick-off { color: var(--dim); opacity: .55; }
+.rd-preset.is-off-air { border-color: var(--dim); color: var(--dim); opacity: .55; cursor: not-allowed; }
+.rd-preset.is-off-air b { color: var(--dim); }
+.rd-preset.is-off-air:hover, .rd-preset.is-off-air:focus-visible { background: transparent; color: var(--dim); outline: 1px dashed var(--dim); }
+.rd-preset.is-off-air:hover b, .rd-preset.is-off-air:focus-visible b { color: var(--dim); }
+.rd-preset small { display: block; font-size: 12px; line-height: 14px; color: var(--dim); }

@@ -71,6 +71,14 @@
   if (posters && window.HTMLDialogElement) {
     const flyers = $$(".event img, .posters img");
     let current = 0, opener, touch;
+    let webpSupport = null;
+    const supportsWebp = () => {
+      if (webpSupport === null) {
+        try { webpSupport = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; }
+        catch (e) { webpSupport = false; }
+      }
+      return webpSupport;
+    };
     const title = el("h2", "", [], { id: "view-title" }), caption = live("p"), image = el("img", "");
     const counter = el("span", "view-count");
     caption.id = "view-caption";
@@ -78,9 +86,10 @@
       current = (i + flyers.length) % flyers.length;
       const f = flyers[current], item = f.closest("li");
       title.textContent = "VIEW.EXE — " + (item ? item.dataset.event : $(".event h3").textContent);
-      image.src = f.src;
+      if (f.dataset.viewWebp && supportsWebp()) image.src = f.dataset.viewWebp;
+      else image.src = f.dataset.viewFallback || f.src;
       image.alt = f.alt;
-      const name = decodeURIComponent(f.src.split("/").pop());
+      const name = f.dataset.file || decodeURIComponent(f.src.split("/").pop());
       const m = name.match(/^(\d\d)(\d\d)(\d\d)-/);
       const date = m ? m[2] + "-" + m[3] + "-" + m[1] : item ? item.lastElementChild.textContent : "";
       counter.textContent = String(item ? current : 1).padStart(2, "0") + "/" + String(item ? flyers.length - 1 : flyers.length).padStart(2, "0");
@@ -136,11 +145,12 @@
         return b;
       };
       const b = viewer(el("button", "flyer-button"));
-      f.before(b);
-      b.append(f);
+      const target = f.parentElement && f.parentElement.tagName === "PICTURE" ? f.parentElement : f;
+      target.before(b);
+      b.append(target);
       const item = f.closest("li");
       if (!item) return;
-      const name = decodeURIComponent(f.src.split("/").pop());
+      const name = (f.dataset.file || decodeURIComponent(f.src.split("/").pop()));
       const m = name.match(/^(\d\d)(\d\d)(\d\d)-/);
       archive.append(el("li", "", viewer(row([
         name, m ? "20" + m[1] + "-" + m[2] + "-" + m[3] : item.lastElementChild.textContent,
@@ -178,7 +188,7 @@
     ["focus", "blur", "input"].forEach(t => on(input, t, sync));
     on(line, "click", () => input.focus());
     const pages = { home: "", about: "about-us.html", sound: "sound.html", artists: "artists.html",
-      booking: "booking.html", shop: "https://floppydisko.bandcamp.com" };
+      booking: "booking.html", radio: "radio.html", shop: "https://floppydisko.bandcamp.com" };
     const artists = "dr-dak hubbble aitchdub mmunoz synchrolyst dan-tender lumonics".split(" ");
     artists.forEach(a => pages[a.replace("-", "")] = "epk/" + a + "/");
     const dest = k => new URL(pages[k], base).href;
@@ -217,7 +227,7 @@
         nodes.forEach(node => {
           const chars = [...node.textContent];
           const frag = document.createDocumentFragment();
-          const decoration = node.parentElement.matches(".ascii i");
+          const decoration = !!node.parentElement.closest(".ascii i");
           chars.forEach(ch => {
             if (decoration && ch === ":") {
               const span = el("span", "wave-char", ch);
@@ -256,11 +266,11 @@
         const commands = [
           ["DIR", "List pages"], ["DIR /A", "Show hidden files"],
           ["TYPE ABOUT.TXT", "About us"], ["SOUND", "Mixes and sets"],
-          ["ARTISTS", "Meet the artists"], ["BOOKING", "Book a DJ"],
+          ["RADIO", "Tune in to Floppy Disko Radio"], ["ARTISTS", "Meet the artists"], ["BOOKING", "Book a DJ"],
           ["SHOP", "Our Bandcamp"], ["HOME", "Homepage"],
           [home, "Homepage"], ["DISCO.EXE", "Spin the disco ball"],
           ["STOP", "Close the disco ball"], ["FORMAT A:", "Keep it floppy"],
-          ["CLS", "Clear output"]
+          ["CLS", "Clear output"], ["TITLE", "Replay the title animation"], ["MOTION", "Turn logo motion on or off"]
         ];
         out.append(el("ul", "dos-links dos-help", commands.map(([c, d]) =>
           el("li", "", [action(c), el("span", "", d)]))),
@@ -269,15 +279,29 @@
       } else if (c === "DIR") {
         out.append(el("div", "dir-head", "Volume in drive A is FLOPPY DISKO"),
           el("ul", "dos-links dos-directory", [
-            ["ABOUT.TXT", "about"], ["SOUND.EXE", "sound"], ["ARTISTS <DIR>", "artists"],
+            ["ABOUT.TXT", "about"], ["SOUND.EXE", "sound"], ["RADIO.EXE", "radio"], ["ARTISTS <DIR>", "artists"],
             ["BOOKING.BAT", "booking"], ["SHOP.COM", "shop"]
           ].map(([name, k]) => el("li", "", link(name, dest(k))))),
-          el("div", "dir-foot", "5 item(s)    1,457,664 bytes free"));
+          el("div", "dir-foot", "6 item(s)    1,457,664 bytes free"));
       } else if (c === "DIR /A") {
         out.append(el("div", "", "You found a disk someone left under the dance floor."),
           link("SECRET.DSK", "https://posh.vip/e/new-years-eve-at-pershing"),
           " — Secret Disco: Electric Rodeo · NYE at Pershing (12/31)",
           el("div", "", ["More secret shows: ", link("@floppy_disko", "https://instagram.com/floppy_disko")]));
+      } else if (c === "MOTION" || c === "MOTION ON" || c === "MOTION OFF") {
+        const m = window.FDMotion;
+        if (!logo || !m) out.append("Logo motion is on the homepage.");
+        else if (motion.matches) out.append("Reduced motion is on: the logo stays still.");
+        else {
+          const on = c === "MOTION ON" || (c === "MOTION" && !m.on);
+          m.set(on);
+          out.append(on ? "Logo motion on." : "Logo motion off.");
+        }
+      } else if (c === "TITLE" || c === "TITLE.ANS" || c === "LOGO") {
+        if (logo && window.FDTitle) {
+          out.append(motion.matches ? "Reduced motion is on: showing the title." : "Loading TITLE.ANS...");
+          window.FDTitle.play();
+        } else out.append("TITLE.ANS is on the homepage: ", link("HOME", dest("home")));
       } else if (c === "FORMAT A:") {
         out.append("Keep it floppy, never sloppy.");
         wave();
@@ -299,7 +323,7 @@
       }else if (Object.prototype.hasOwnProperty.call(pages, key)) return location.assign(dest(key));
       else out.append("Bad command or file name. Try ", action("HELP"), ".");
       output.append(out);
-      if (c !== "FORMAT A:" || !logo || motion.matches) out.scrollIntoView({ block: "nearest" });
+      if ((c !== "FORMAT A:" && c !== "TITLE" && c !== "TITLE.ANS" && c !== "LOGO") || !logo || motion.matches) out.scrollIntoView({ block: "nearest" });
     }
     on(input, "keydown", e => {
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); run(input.value); }

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radio — Floppy Disko</title>
+  <meta name="description" content="Floppy Disko Radio: tune in to DJ mixes that are always already playing, like a live broadcast." />
+  <link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
+  <link rel="preconnect" href="https://w.soundcloud.com" crossorigin />
+  <link rel="preconnect" href="https://api-widget.soundcloud.com" crossorigin />
+  <link rel="preconnect" href="https://api-v2.soundcloud.com" crossorigin />
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+  <link rel="preconnect" href="https://widget.mixcloud.com" crossorigin />
+  <link rel="preconnect" href="https://player-widget.mixcloud.com" crossorigin />
+  <link rel="dns-prefetch" href="https://w.soundcloud.com" />
+  <link rel="dns-prefetch" href="https://api-widget.soundcloud.com" />
+  <link rel="dns-prefetch" href="https://api-v2.soundcloud.com" />
+  <link rel="dns-prefetch" href="https://www.youtube.com" />
+  <link rel="dns-prefetch" href="https://i.ytimg.com" />
+  <link rel="dns-prefetch" href="https://widget.mixcloud.com" />
+  <link rel="dns-prefetch" href="https://player-widget.mixcloud.com" />
+  <link rel="stylesheet" href="/floppy-dos.css" />
+  <link rel="stylesheet" href="/radio.css" />
+</head>
+<body class="inner">
+  <nav class="nav" aria-label="Main"><span class="nav-path" aria-hidden="true">A:\FLOPPY\</span>
+    <a href="/" class="home">FLOPPY DISKO</a>
+    <a href="/about-us.html">About us</a>
+    <a href="/sound.html">Sound</a>
+    <a href="/radio.html" class="active" aria-current="page">Radio</a>
+    <a href="/artists.html">Artists</a>
+    <a href="/booking.html">Booking</a>
+    <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Shop</a>
+  </nav>
+
+  <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><b aria-hidden="true" style="font-weight:normal">radio</b></h2>
+  <h1 class="title">Floppy Disko Radio</h1>
+  <p>Every station is always on air. Tune in and you land wherever the mix is right now, just like a real broadcast.</p>
+
+  <main class="radio player" id="radio" data-state="off">
+    <div class="window-title">RADIO.EXE</div>
+
+    <div class="rd-top">
+      <button type="button" class="rd-power" id="rd-power" aria-pressed="false">[ POWER ON ]</button>
+      <span class="rd-live" id="rd-live" aria-hidden="true">○ OFF AIR</span>
+      <span class="rd-clock" id="rd-clock" aria-hidden="true"></span>
+    </div>
+
+    <div class="rd-screen" id="rd-screen">
+      <div class="rd-freq-row">
+        <span class="rd-freq" id="rd-freq">88.1</span><span class="rd-unit"> FM</span>
+        <span class="rd-stereo" aria-hidden="true">STEREO</span>
+      </div>
+      <div class="rd-station" id="rd-station">FLOPPY FM</div>
+      <dl class="rd-now">
+        <dt>NOW PLAYING</dt><dd id="rd-title">Press POWER ON to tune in</dd>
+        <dt>ARTIST</dt><dd id="rd-artist">—</dd>
+      </dl>
+      <div class="rd-progress" aria-hidden="true"><span id="rd-bar"></span></div>
+      <div class="rd-times" aria-hidden="true">
+        <span id="rd-elapsed">0:00</span><span id="rd-remain">-0:00</span>
+      </div>
+      <pre class="rd-snow" id="rd-snow" aria-hidden="true" hidden></pre>
+    </div>
+
+    <div class="rd-dial-wrap">
+      <div class="rd-dial" id="rd-dial" role="slider" tabindex="0"
+           aria-label="Tuning dial" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"
+           aria-valuetext="88.1 FM, FLOPPY FM" aria-orientation="horizontal">
+        <pre class="rd-scale" id="rd-scale" aria-hidden="true"></pre>
+      </div>
+      <div class="rd-tune">
+        <button type="button" class="rd-btn" id="rd-prev" aria-label="Tune to previous station">[ ◄ TUNE ]</button>
+        <button type="button" class="rd-btn" id="rd-next" aria-label="Tune to next station">[ TUNE ► ]</button>
+      </div>
+    </div>
+
+    <div class="rd-presets" id="rd-presets" role="group" aria-label="Station presets"></div>
+
+    <p class="rd-status" id="rd-status" role="status" aria-live="polite">Radio off. Press POWER ON to tune in.</p>
+    <p class="rd-error" id="rd-error" role="status" hidden></p>
+
+    <section class="rd-source" id="rd-source" aria-label="Audio source">
+      <div class="rd-source-head">SOURCE: <span id="rd-source-name">—</span></div>
+      <div class="rd-frames" id="rd-frames">
+        <div class="rd-frame rd-frame-sc" id="rd-slot-soundcloud"></div>
+        <div class="rd-frame rd-frame-yt" id="rd-slot-youtube"></div>
+        <div class="rd-frame rd-frame-mc" id="rd-slot-mixcloud"></div>
+        <div class="rd-frame-idle" id="rd-idle" aria-hidden="true">A:\RADIO&gt; NO CARRIER</div>
+      </div>
+      <p class="rd-credit" id="rd-credit">Mixes stream from SoundCloud, YouTube and Mixcloud. <a id="rd-mixlink" href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener">Open this mix on SoundCloud</a></p>
+    </section>
+
+    <details class="rd-help">
+      <summary>Controls</summary>
+      <ul>
+        <li>POWER ON starts the radio (browsers need a tap before sound can play).</li>
+        <li>◄ ► arrow keys, the TUNE buttons, dragging or scrolling the dial, or a preset changes station.</li>
+        <li>M mutes. P or POWER turns the radio off.</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p class="links"><a href="mailto:info@floppydisko.com">info@floppydisko.com</a> <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">Instagram</a> <a href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener">SoundCloud</a> <a href="https://www.youtube.com/@Floppy-Disko" target="_blank" rel="noopener">YouTube</a> <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></p>
+    <p>© 2026 Floppy Disko</p>
+    <p aria-hidden="true"><span class="prompt">A:\&gt;</span><span class="cursor"></span></p>
+  </footer>
+  <script src="/radio.js" defer></script>
+  <script src="/dos-enhance.js" defer></script>
+</body>
+</html>

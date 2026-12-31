@@ -102,6 +102,10 @@ h3:first-child{margin-top:8px}
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
 }
+.posters > picture{display:block;flex:none;align-self:flex-start;scroll-snap-align:start}
+.posters > picture > img{height:clamp(260px,32vw,360px)}
+.next > picture{display:block;width:100%}
+.next picture > img{height:auto}
 </style>
 </head>
 <body>
@@ -153,7 +157,7 @@ h3:first-child{margin-top:8px}
     <div>
       <!-- Next event: change the image, name, venue, link and data-expires. It hides itself from data-expires (local midnight). -->
       <div class="next" id="next">
-        <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback">
+        <picture><source type="image/webp" srcset="images/optimized/poster-electric-rodeo-300.webp 300w" sizes="150px"><img src="images/optimized/poster-electric-rodeo-300.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback" width="640" height="801" loading="lazy" decoding="async"></picture>
         <div>
           <p data-t="nextUp">Next up with Floppy Disko: Thursday, December 31, 8pm to 2am</p>
           <b>Secret Disco: Electric Rodeo</b>

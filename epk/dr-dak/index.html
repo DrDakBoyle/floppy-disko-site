@@ -102,6 +102,10 @@ li:first-child>*{padding-top:12px}li>*{padding-block:10px!important}li b{font-si
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:0 0 auto;font-size:0.78rem;min-width:0!important;padding-inline:0;white-space:nowrap}
 }
+.posters > picture{display:block;flex:none;align-self:flex-start;scroll-snap-align:start}
+.posters > picture > img{height:clamp(260px,32vw,360px)}
+.next > picture{display:block;width:100%}
+.next picture > img{height:auto}
 </style>
 </head>
 <body>
@@ -154,7 +158,7 @@ li:first-child>*{padding-top:12px}li>*{padding-block:10px!important}li b{font-si
     <div>
       <!-- Next event: change the image, name, venue, link and data-expires. It hides itself from data-expires (local midnight). -->
       <div class="next" id="next">
-        <img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback">
+        <picture><source type="image/webp" srcset="images/optimized/poster-electric-rodeo-576.webp 576w" sizes="150px"><img src="images/poster-electric-rodeo.jpg" alt="Electric Rodeo poster with a neon cowboy on horseback" width="640" height="801" loading="lazy" decoding="async"></picture>
         <div>
           <p data-t="nextUp">Next up: Thursday, December 31, 8pm to 2am</p>
           <b>Secret Disco: Electric Rodeo</b>
@@ -195,20 +199,20 @@ li:first-child>*{padding-top:12px}li>*{padding-block:10px!important}li b{font-si
     </div>
   </section>
   <div class="posters" tabindex="0" role="region" aria-label="Posters">
-    <img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year’s Eve at Pershing, 2026">
-    <img src="images/poster-sxsw.jpg" alt="Poster: SXSW showcase at Neon Grotto, 2026">
-    <img src="images/poster-acl.jpg" alt="Poster: Patrón Hacienda at ACL, 2025">
-    <img src="images/poster-bonnaroo.jpg" alt="Poster: Where in the Woods at Bonnaroo, 2025">
-    <img src="images/poster-sable.jpg" alt="Poster: Sable Miami, November 2025">
-    <img src="images/poster-marlow-mar26.jpg" alt="Poster: Dr. Dak and Hubbble at Marlow, March 2026">
-    <img src="images/poster-kitty-cohens.jpg" alt="Poster: Kitty Cohen’s, August 2026">
-    <img src="images/poster-east-end.jpg" alt="Poster: First Thursday at East End Ballroom, June 2026">
-    <img src="images/poster-pink-shark.jpg" alt="Poster: Pink Shark San Antonio, November 2025">
-    <img src="images/poster-marlow-nov25.jpg" alt="Poster: Marlow, November 2025">
-    <img src="images/poster-stardust.jpg" alt="Poster: Welcome to the Big House, Stardust Garage, October 2026">
-    <img src="images/poster-secret-disco.jpg" alt="Poster: Secret Secret Disco, August 2026">
-    <img src="images/poster-cosmic-pickle.jpg" alt="Poster: Cosmic Pickle, January 2026">
-    <img src="images/poster-flopsgiving.jpg" alt="Poster: Flopsgiving at the Flower Shop, November 2025">
+    <picture><source type="image/webp" srcset="images/optimized/poster-electric-rodeo-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.57vw, 288px"><img src="images/poster-electric-rodeo.jpg" alt="Poster: Electric Rodeo, New Year’s Eve at Pershing, 2026" width="640" height="801" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-sxsw-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-sxsw.jpg" alt="Poster: SXSW showcase at Neon Grotto, 2026" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-acl-560.webp 560w" sizes="(max-width: 812px) 202px, (max-width: 1125px) 24.85vw, 280px"><img src="images/poster-acl.jpg" alt="Poster: Patrón Hacienda at ACL, 2025" width="640" height="824" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-bonnaroo-572.webp 572w" sizes="(max-width: 812px) 206px, (max-width: 1125px) 25.35vw, 285px"><img src="images/poster-bonnaroo.jpg" alt="Poster: Where in the Woods at Bonnaroo, 2025" width="640" height="808" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/avif" srcset="images/optimized/poster-sable-576.avif 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><source type="image/webp" srcset="images/optimized/poster-sable-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-sable.jpg" alt="Poster: Sable Miami, November 2025" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-marlow-mar26-574.webp 574w" sizes="(max-width: 812px) 207px, (max-width: 1125px) 25.5vw, 287px"><img src="images/poster-marlow-mar26.jpg" alt="Poster: Dr. Dak and Hubbble at Marlow, March 2026" width="640" height="803" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-kitty-cohens-542.webp 542w" sizes="(max-width: 812px) 195px, (max-width: 1125px) 24.01vw, 270px"><img src="images/poster-kitty-cohens.jpg" alt="Poster: Kitty Cohen’s, August 2026" width="640" height="853" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-east-end-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-east-end.jpg" alt="Poster: First Thursday at East End Ballroom, June 2026" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-pink-shark-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-pink-shark.jpg" alt="Poster: Pink Shark San Antonio, November 2025" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-marlow-nov25-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-marlow-nov25.jpg" alt="Poster: Marlow, November 2025" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-stardust-576.webp 576w" sizes="(max-width: 812px) 208px, (max-width: 1125px) 25.6vw, 288px"><img src="images/poster-stardust.jpg" alt="Poster: Welcome to the Big House, Stardust Garage, October 2026" width="640" height="800" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-secret-disco-542.webp 542w" sizes="(max-width: 812px) 195px, (max-width: 1125px) 24.01vw, 270px"><img src="images/optimized/poster-secret-disco-542.jpg" alt="Poster: Secret Secret Disco, August 2026" width="640" height="853" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/webp" srcset="images/optimized/poster-cosmic-pickle-720.webp 720w" sizes="(max-width: 812px) 260px, (max-width: 1125px) 32.0vw, 360px"><img src="images/poster-cosmic-pickle.jpg" alt="Poster: Cosmic Pickle, January 2026" width="640" height="640" loading="lazy" decoding="async"></picture>
+    <picture><source type="image/avif" srcset="images/optimized/poster-flopsgiving-542.avif 542w" sizes="(max-width: 812px) 195px, (max-width: 1125px) 24.01vw, 270px"><source type="image/webp" srcset="images/optimized/poster-flopsgiving-542.webp 542w" sizes="(max-width: 812px) 195px, (max-width: 1125px) 24.01vw, 270px"><img src="images/poster-flopsgiving.jpg" alt="Poster: Flopsgiving at the Flower Shop, November 2025" width="640" height="853" loading="lazy" decoding="async"></picture>
   </div>
 
   <section class="row" id="mixes">
