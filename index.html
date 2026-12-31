@@ -14,6 +14,16 @@
   <link rel="stylesheet" href="/floppy-dos.css" />
 </head>
 <body>
+  <svg class="filter-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <filter id="fd-duotone" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.0 0.165 0.561 0.886" />
+        <feFuncG type="table" tableValues="0.0 0.071 0.239 0.784" />
+        <feFuncB type="table" tableValues="0.0 0.208 0.69 0.941" />
+      </feComponentTransfer>
+    </filter>
+  </svg>
   <h1><span class="sr">Floppy Disko</span></h1>
   <pre class="ascii" aria-hidden="true">
     <i>:::::::::::::</i>                 <i>::::::::::</i>                                     <i>::::</i>   <i>::::::::</i>
@@ -47,13 +57,15 @@
   <p class="motto">Keep it floppy, never sloppy</p>
 
   <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Pages</span><b aria-hidden="true" style="font-weight:normal">dir</b></h2>
+  <div class="dir-head" aria-hidden="true">Volume in drive A is FLOPPY DISKO<br>Directory of A:\</div>
   <nav aria-label="Main"><ul class="dir">
     <li><a href="/about-us.html"><b>ABOUT</b><b>TXT</b><span>Who we are and what we play</span></a></li>
     <li><a href="/sound.html"><b>SOUND</b><b>EXE</b><span>Mixes, sets and tracks</span></a></li>
-    <li><a href="/booking.html"><b>BOOKING</b><b>EXE</b><span>Book a DJ or the full collective</span></a></li>
-    <li><a href="/artists.html"><b>ARTISTS</b><b>TXT</b><span>Meet our DJs and book them</span></a></li>
+    <li><a href="/artists.html"><b>ARTISTS</b><b>&lt;DIR&gt;</b><span>Meet our DJs and book them</span></a></li>
+    <li><a href="/booking.html"><b>BOOKING</b><b>BAT</b><span>Book a DJ or the full collective</span></a></li>
     <li><a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener"><b>SHOP</b><b>COM</b><span>Our Bandcamp</span></a></li>
   </ul></nav>
+  <div class="dir-foot" aria-hidden="true">5 item(s)&nbsp;&nbsp;&nbsp;&nbsp;1,457,664 bytes free</div>
 
   <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Upcoming events</span><b aria-hidden="true" style="font-weight:normal">type upcoming.txt</b></h2>
   <div class="event">
@@ -72,46 +84,49 @@
 
   <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Event history</span><b aria-hidden="true" style="font-weight:normal">dir history /w</b></h2>
   <ul class="posters" tabindex="0" aria-label="Event history posters">
-    <li><img src="/images/posters/261010-big-house-stardust.jpg" alt="Floppy Disko Presents Welcome to the Big House at Stardust Garage, October 10th 2026" loading="lazy" onerror="this.style.display='none'" /><span>Stardust Garage</span><span>Oct 2026</span></li>
-    <li><img src="/images/posters/260815-secret-secret-disco.png" alt="Disco Disko Disco presents Secret Secret Disco" loading="lazy" onerror="this.style.display='none'" /><span>Secret Secret Disco</span><span>Aug 2026</span></li>
-    <li><img src="/images/posters/260814-farewell-to-marlow.png" alt="Floppy Disko Presents Farewell to Marlow with DRØ, Hubbble, Kiwi" loading="lazy" onerror="this.style.display='none'" /><span>Farewell to Marlow</span><span>Aug 2026</span></li>
-    <li><img src="/images/posters/260808-kitty-cohens.png" alt="Floppy Disko Presents Hubbble, Dr. Dak, Jay Theret at Kitty Cohen's" loading="lazy" onerror="this.style.display='none'" /><span>Kitty Cohen's</span><span>Aug 2026</span></li>
-    <li><img src="/images/posters/260717-hush-hush-stardust.jpg" alt="Floppy Disko Presents Hush Hush, Brett Johnson, Jay Theret, Jagdaddy at Stardust Garage" loading="lazy" onerror="this.style.display='none'" /><span>Stardust Garage</span><span>Jul 2026</span></li>
-    <li><img src="/images/posters/260604-east-end-first-thursday.png" alt="First Thursday at East End Ballroom" loading="lazy" onerror="this.style.display='none'" /><span>East End</span><span>Jun 2026</span></li>
-    <li><img src="/images/posters/260321-marlow-dak-hubbble.png" alt="Dr. Dak and Hubbble at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>Marlow</span><span>Mar 2026</span></li>
-    <li><img src="/images/posters/260315-SXSW-NeonGrotto.jpg" alt="SXSW Showcase" loading="lazy" onerror="this.style.display='none'" /><span>SXSW Neon Grotto</span><span>Mar 2026</span></li>
-    <li><img src="/images/posters/260213-marlow-what-is-love.png" alt="What Is Love at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>Marlow</span><span>Feb 2026</span></li>
-    <li><img src="/images/posters/260109-cosmic-pickle.png" alt="Cosmic Pickle" loading="lazy" onerror="this.style.display='none'" /><span>Cosmic Pickle</span><span>Jan 2026</span></li>
-    <li><img src="/images/posters/251126-flower-shop-flopsgiving.png" alt="Flopsgiving at Flower Shop" loading="lazy" onerror="this.style.display='none'" /><span>Flower Shop</span><span>Nov 2025</span></li>
-    <li><img src="/images/posters/251121-marlow-jay-theret.png" alt="Jay Theret at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>Marlow</span><span>Nov 2025</span></li>
-    <li><img src="/images/posters/251116-sable-miami.png" alt="Sable Miami" loading="lazy" onerror="this.style.display='none'" /><span>Sable Miami</span><span>Nov 2025</span></li>
-    <li><img src="/images/posters/251108-pinkshark-san-antonio.png" alt="Pink Shark San Antonio" loading="lazy" onerror="this.style.display='none'" /><span>Pink Shark SA</span><span>Nov 2025</span></li>
-    <li><img src="/images/posters/ACL-25.png" alt="ACL Fest" loading="lazy" onerror="this.style.display='none'" /><span>Patron Hacienda ACL</span><span>Oct 2025</span></li>
-    <li><img src="/images/posters/Roo 25.png" alt="Bonnaroo Fest" loading="lazy" onerror="this.style.display='none'" /><span>Where in the Woods - Bonnaroo</span><span>June 2025</span></li>
+    <li data-event='Welcome to the Big House' data-venue='Stardust Garage'><img src="/images/posters/261010-big-house-stardust.jpg" alt="Floppy Disko Presents Welcome to the Big House at Stardust Garage, October 10th 2026" loading="lazy" onerror="this.style.display='none'" /><span>Welcome to the Big House</span><span>Stardust Garage · Oct&nbsp;2026</span></li>
+    <li data-event='Secret Secret Disco' data-venue='4319 Terry-O Lane'><img src="/images/posters/260815-secret-secret-disco.png" alt="Disco Disko Disco presents Secret Secret Disco" loading="lazy" onerror="this.style.display='none'" /><span>Secret Secret Disco</span><span>4319 Terry-O Lane · Aug&nbsp;2026</span></li>
+    <li data-event='Farewell to Marlow' data-venue='Marlow'><img src="/images/posters/260814-farewell-to-marlow.png" alt="Floppy Disko Presents Farewell to Marlow with DRØ, Hubbble, Kiwi" loading="lazy" onerror="this.style.display='none'" /><span>Farewell to Marlow</span><span>Marlow · Aug&nbsp;2026</span></li>
+    <li data-event='Hubbble, Dr. Dak, Jay Theret' data-venue='Kitty Cohen&#39;s'><img src="/images/posters/260808-kitty-cohens.png" alt="Floppy Disko Presents Hubbble, Dr. Dak, Jay Theret at Kitty Cohen's" loading="lazy" onerror="this.style.display='none'" /><span>Hubbble, Dr. Dak, Jay Theret</span><span>Kitty Cohen&#39;s · Aug&nbsp;2026</span></li>
+    <li data-event='Hush Hush' data-venue='Stardust Garage'><img src="/images/posters/260717-hush-hush-stardust.jpg" alt="Floppy Disko Presents Hush Hush, Brett Johnson, Jay Theret, Jagdaddy at Stardust Garage" loading="lazy" onerror="this.style.display='none'" /><span>Hush Hush</span><span>Stardust Garage · Jul&nbsp;2026</span></li>
+    <li data-event='First Thursday' data-venue='East End Ballroom'><img src="/images/posters/260604-east-end-first-thursday.png" alt="First Thursday at East End Ballroom" loading="lazy" onerror="this.style.display='none'" /><span>First Thursday</span><span>East End Ballroom · Jun&nbsp;2026</span></li>
+    <li data-event='Dr. Dak and Hubbble' data-venue='Marlow'><img src="/images/posters/260321-marlow-dak-hubbble.png" alt="Dr. Dak and Hubbble at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>Dr. Dak and Hubbble</span><span>Marlow · Mar&nbsp;2026</span></li>
+    <li data-event='SXSW Showcase' data-venue='SXSW Neon Grotto'><img src="/images/posters/260315-SXSW-NeonGrotto.jpg" alt="SXSW Showcase" loading="lazy" onerror="this.style.display='none'" /><span>SXSW Showcase</span><span>SXSW Neon Grotto · Mar&nbsp;2026</span></li>
+    <li data-event='What Is Love' data-venue='Marlow'><img src="/images/posters/260213-marlow-what-is-love.png" alt="What Is Love at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>What Is Love</span><span>Marlow · Feb&nbsp;2026</span></li>
+    <li data-event='Cosmic Pickle' data-venue='Cosmic Pickle'><img src="/images/posters/260109-cosmic-pickle.png" alt="Cosmic Pickle" loading="lazy" onerror="this.style.display='none'" /><span>Cosmic Pickle</span><span>Cosmic Pickle · Jan&nbsp;2026</span></li>
+    <li data-event='Flopsgiving' data-venue='Flower Shop'><img src="/images/posters/251126-flower-shop-flopsgiving.png" alt="Flopsgiving at Flower Shop" loading="lazy" onerror="this.style.display='none'" /><span>Flopsgiving</span><span>Flower Shop · Nov&nbsp;2025</span></li>
+    <li data-event='Jay Theret' data-venue='Marlow'><img src="/images/posters/251121-marlow-jay-theret.png" alt="Jay Theret at Marlow" loading="lazy" onerror="this.style.display='none'" /><span>Jay Theret</span><span>Marlow · Nov&nbsp;2025</span></li>
+    <li data-event='Sable Miami' data-venue='Sable, Miami'><img src="/images/posters/251116-sable-miami.png" alt="Sable Miami" loading="lazy" onerror="this.style.display='none'" /><span>Sable Miami</span><span>Sable, Miami · Nov&nbsp;2025</span></li>
+    <li data-event='Pink Shark' data-venue='Pink Shark, San Antonio'><img src="/images/posters/251108-pinkshark-san-antonio.png" alt="Pink Shark San Antonio" loading="lazy" onerror="this.style.display='none'" /><span>Pink Shark</span><span>Pink Shark, San Antonio · Nov&nbsp;2025</span></li>
+    <li data-event='ACL Fest' data-venue='Patrón Hacienda ACL'><img src="/images/posters/ACL-25.png" alt="ACL Fest" loading="lazy" onerror="this.style.display='none'" /><span>ACL Fest</span><span>Patrón Hacienda ACL · Oct&nbsp;2025</span></li>
+    <li data-event='Bonnaroo Fest' data-venue='Where in the Woods, Bonnaroo'><img src="/images/posters/Roo 25.png" alt="Bonnaroo Fest" loading="lazy" onerror="this.style.display='none'" /><span>Bonnaroo Fest</span><span>Where in the Woods, Bonnaroo · Jun&nbsp;2025</span></li>
   </ul>
 
   <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Venues and events</span><b aria-hidden="true" style="font-weight:normal">dir venues</b></h2>
+  <div class="dir-head" aria-hidden="true">Volume in drive A is FLOPPY DISKO<br>Directory of A:\VENUES</div>
   <ul class="dir">
-    <li class="row"><span>2026</span><span>ACL, Patron Hacienda, Austin, TX</span></li>
-    <li class="row"><span>2026</span><span>Lucky Hours, Foz do Iguacu, Parana, Brasil</span></li>
-    <li class="row"><span>2026</span><span>Ceu Bar, Curitiba, Parana, Brasil</span></li>
+    <li class="row"><span>2026</span><span>ACL, Patrón Hacienda, Austin, TX</span></li>
+    <li class="row"><span>2026</span><span>Lucky Hours, Foz do Iguaçu, Paraná, Brasil</span></li>
+    <li class="row"><span>2026</span><span>Céu Bar, Curitiba, Paraná, Brasil</span></li>
     <li class="row"><span>2026</span><span>SXSW, Neon Grotto, Austin, TX</span></li>
     <li class="row"><span>2026</span><span>East End Ballroom, Austin, TX</span></li>
     <li class="row"><span>2026</span><span>Stardust Garage, Austin, TX</span></li>
     <li class="row"><span>2026</span><span>Marlow, Austin, TX</span></li>
     <li class="row"><span>2026</span><span>SkyCandy, Austin, TX</span></li>
-    <li class="row"><span>2025</span><span>ACL, Patron Hacienda, Austin, TX</span></li>
+    <li class="row"><span>2025</span><span>ACL, Patrón Hacienda, Austin, TX</span></li>
     <li class="row"><span>2025</span><span>Bonnaroo, Manchester, TN</span></li>
     <li class="row"><span>2025</span><span>Jupiter Disco, Brooklyn, NYC</span></li>
     <li class="row"><span>2025</span><span>Sable, Miami, FL</span></li>
     <li class="row"><span>2025</span><span>Kingdom, Austin, TX</span></li>
     <li class="row"><span>2025</span><span>Cosmic Pickle, Austin, TX</span></li>
   </ul>
+  <div class="dir-foot">14 venue(s)&nbsp;&nbsp;&nbsp;&nbsp;1,457,664 bytes free</div>
 
   <footer class="footer">
     <p class="links"><a href="mailto:info@floppydisko.com">info@floppydisko.com</a> <a href="https://instagram.com/floppy_disko" target="_blank" rel="noopener">Instagram</a> <a href="https://soundcloud.com/floppy_disko" target="_blank" rel="noopener">SoundCloud</a> <a href="https://www.youtube.com/@Floppy-Disko" target="_blank" rel="noopener">YouTube</a> <a href="https://floppydisko.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></p>
     <p>© 2026 Floppy Disko</p>
     <p aria-hidden="true"><span class="prompt">A:\&gt;</span><span class="cursor"></span></p>
   </footer>
+  <script src="/dos-enhance.js" defer></script>
 </body>
 </html>

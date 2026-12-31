@@ -8,8 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="/images/Logo(Purple).svg" />
   <link rel="stylesheet" href="/floppy-dos.css" />
 </head>
-<body>
-  <nav class="nav">
+<body class="inner">
+  <nav class="nav" aria-label="Main"><span class="nav-path" aria-hidden="true">A:\FLOPPY\</span>
     <a href="/" class="home">FLOPPY DISKO</a>
     <a href="/about-us.html">About us</a>
     <a href="/sound.html" class="active" aria-current="page">Sound</a>
@@ -22,11 +22,12 @@
   <h1 class="title">Sound</h1>
   <p>Mixes, sets, and tracks — watch and listen below, or follow us direct on YouTube and SoundCloud.</p>
 
-  <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Watch</span><b aria-hidden="true" style="font-weight:normal">play video</b></h2>
+  <h2 class="dos-heading sound-heading">Videos</h2>
   <div class="player">
+    <div class="window-title">SOUND.EXE</div>
   <div class="video-embed">
     <iframe
-      src="https://www.youtube.com/embed/eGpmJFs29zI"
+      src="https://www.youtube.com/embed/VVZxNr2FtiM"
       name="yt-player"
       title="Floppy Disko video player"
       frameborder="0"
@@ -38,39 +39,40 @@
        To add a video: copy one <a>...</a> block and change the YouTube id (in both
        places), the title, and the date/length. Keep target="yt-player"; don't add rel="noopener". -->
   <div class="video-list" role="region" aria-label="Floppy Disko videos" tabindex="0">
-    <a href="https://www.youtube.com/embed/eGpmJFs29zI?autoplay=1" target="yt-player">
-      <img src="https://i.ytimg.com/vi/eGpmJFs29zI/mqdefault.jpg" alt="" loading="lazy" />
-      <span class="video-list-text"><span class="video-list-title">Floppy Disko at Ice House Radio</span><span class="video-list-meta">Jun 2026 · 1:58:30</span></span>
-    </a>
-    <a href="https://www.youtube.com/embed/VVZxNr2FtiM?autoplay=1" target="yt-player">
+    <a id="pinkin-bout-you" aria-current="true" href="https://www.youtube.com/embed/VVZxNr2FtiM?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/VVZxNr2FtiM/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Hubbble &amp; Dr. Dak – Pinkin' Bout You</span><span class="video-list-meta">Dec 2026 · 5:42</span></span>
     </a>
-    <a href="https://www.youtube.com/embed/NawqZ7Naxgc?autoplay=1" target="yt-player">
+    <a id="tiny-truck-music" href="https://www.youtube.com/embed/NawqZ7Naxgc?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/NawqZ7Naxgc/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Live on 37th Street with Tiny Truck Music – Hubbble &amp; Dr. Dak (Vinyl Mix)</span><span class="video-list-meta">Dec 2026 · 58:20</span></span>
     </a>
-    <a href="https://www.youtube.com/embed/qXGjkuDlXdQ?autoplay=1" target="yt-player">
+    <a id="dr-dak-studio-mix" href="https://www.youtube.com/embed/qXGjkuDlXdQ?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/qXGjkuDlXdQ/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Dr. Dak – Studio Mix</span><span class="video-list-meta">Nov 2026 · 1:10:44</span></span>
     </a>
-    <a href="https://www.youtube.com/embed/BIY25N3sR3s?autoplay=1" target="yt-player">
+    <a id="ice-house-radio" href="https://www.youtube.com/embed/eGpmJFs29zI?autoplay=1" target="yt-player">
+      <img src="https://i.ytimg.com/vi/eGpmJFs29zI/mqdefault.jpg" alt="" loading="lazy" />
+      <span class="video-list-text"><span class="video-list-title">Floppy Disko at Ice House Radio</span><span class="video-list-meta">Jun 2026 · 1:58:30</span></span>
+    </a>
+    <a id="deep-house-piano-house" href="https://www.youtube.com/embed/BIY25N3sR3s?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/BIY25N3sR3s/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Dr. Dak – Deep House &amp; Piano House Mix, Floppy HQ Ep. 1</span><span class="video-list-meta">Jan 2026 · 1:03:11</span></span>
     </a>
-    <a href="https://www.youtube.com/embed/kpZ1AWluuKc?autoplay=1" target="yt-player">
+    <a id="funky-disko-marlow" href="https://www.youtube.com/embed/kpZ1AWluuKc?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/kpZ1AWluuKc/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Funky Disko &amp; Groovy House Vinyl Mix – Live at Marlow</span><span class="video-list-meta">Fall 2025 · 1:04:56</span></span>
     </a>
-    <a href="https://www.youtube.com/embed/3hfAZaQnkHw?autoplay=1" target="yt-player">
+    <a id="funky-fred" href="https://www.youtube.com/embed/3hfAZaQnkHw?autoplay=1" target="yt-player">
       <img src="https://i.ytimg.com/vi/3hfAZaQnkHw/mqdefault.jpg" alt="" loading="lazy" />
       <span class="video-list-text"><span class="video-list-title">Funky Fred</span><span class="video-list-meta">Oct 2025 · 55:47</span></span>
     </a>
   </div>
   </div>
 
-  <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><span class="sr">Listen</span><b aria-hidden="true" style="font-weight:normal">play audio</b></h2>
-  <div class="player">
+  <h2 class="dos-heading sound-heading">Audio</h2>
+  <div class="player player-audio">
+    <div class="window-title">SOUND.EXE</div>
     <iframe
       title="Floppy Disko on SoundCloud"
       width="100%"
@@ -78,7 +80,7 @@
       scrolling="no"
       frameborder="no"
       allow="autoplay"
-      src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffloppy_disko&color=%23c055ee&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
+      src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffloppy_disko&color=%23c055ee&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true">
     </iframe>
   </div>
 
@@ -87,5 +89,6 @@
     <p>© 2026 Floppy Disko</p>
     <p aria-hidden="true"><span class="prompt">A:\&gt;</span><span class="cursor"></span></p>
   </footer>
+  <script src="/dos-enhance.js" defer></script>
 </body>
 </html>
