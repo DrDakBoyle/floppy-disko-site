@@ -16,6 +16,9 @@
   const MEMORY_STORAGE_KEY = "fd_radio_station_memory_v1";
   const HOLD_STATIC_MAX_MS = 12000;         // cap holding static at 12 s before error/skip fallback
   const IS_MOBILE = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+  const IS_TOUCH = IS_MOBILE || (navigator.maxTouchPoints > 0 && matchMedia("(any-pointer: coarse)").matches);
+  let userGesture = false;
+  const startUI = { ready: false };
   const LOAD_TIMEOUT_MS = IS_MOBILE ? 24000 : 16000; // more headroom on mobile/cellular before timing out
   const INIT_TIMEOUT_MS = IS_MOBILE ? 15000 : 12000; // guard against wedged widget READY
   const TUNING_BLIP_MS = 280;               // short tuning blip; loading starts immediately in parallel
@@ -247,7 +250,10 @@
   let lastScopeCheckAt = 0;
   const log = [];
 
-  function setState(s) { state = s; radio.dataset.state = s; }
+  function setState(s) {
+    state = s; radio.dataset.state = s;
+    if (startUI.ready) syncStartUI();
+  }
   function note(ev, data) { log.push(Object.assign({ ev, t: Math.round(performance.now()) }, data || {})); if (log.length > 300) log.shift(); }
   const fmt = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
 
@@ -631,7 +637,20 @@
   }
   function setAutoplayHint(show) {
     if (sourceSection) sourceSection.classList.toggle("needs-tap", !!show);
+    if (startUI.ready) {
+      const entering = !!show && !startUI.blocked;
+      startUI.blocked = !!show;
+      if (!show) restoreDirect();
+      syncStartUI();
+      if (entering && startUI.blocked && !startPanelHidden()) {
+        const r = document.getElementById("rd-start").getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) {
+          document.getElementById("rd-start").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+        }
+      }
+    }
   }
+  function startPanelHidden() { const el = document.getElementById("rd-start"); return !el || el.hidden; }
 
   function scUrl(trackUrl, autoPlay) {
     return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(trackUrl) +
@@ -676,12 +695,20 @@
             done = true; clearTimeout(initTimer);
             this.isReady = true;
             this.binds.forEach(([ev, cb]) => this.widget.bind(SC.Widget.Events[ev], cb));
+            this.listenForDirectPlay();
             resolve();
           });
         }));
         // Script blocked or init timed out: mark handled, allow a clean retry later.
         this.ready.catch(() => { this.reset(); });
         return this.ready;
+      },
+      // SoundCloud only posts PLAY events after the parent subscribes to them.
+      listenForDirectPlay() {
+        if (!IS_TOUCH || !this.widget || !this.isReady || !window.SC) return;
+        try {
+          this.frame.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value: "play" }), "https://w.soundcloud.com");
+        } catch (e) {}
       },
       // Fast synchronous play inside user click when prewarmed with the exact mix!
       canSyncPlay(item) { return !!(this.isReady && this.widget && this.loadedUrl === item.url); },
@@ -700,6 +727,7 @@
           let timer = 0;
           const cleanup = () => {
             w.unbind(E.PLAY); w.unbind(E.ERROR); w.unbind(E.PLAY_PROGRESS);
+            if (this.widget === w) this.listenForDirectPlay();
             clearTimeout(timer); clearTimeout(hintTimer);
           };
           timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
@@ -731,7 +759,7 @@
             });
           });
           w.bind(E.ERROR, () => { if (!settled) { settled = true; cleanup(); reject(new Error("soundcloud error")); } });
-          w.bind(E.PLAY, () => {
+          const onPlayStart = () => {
             if (playing || settled) return; playing = true;
             setAutoplayHint(false);
             clearTimeout(hintTimer);
@@ -745,11 +773,15 @@
               lastSeekAt = performance.now();
               setTimeout(verify, 100);
             }
-          });
+          };
+          w.bind(E.PLAY, onPlayStart);
+          const directStarted = !!this.directStarted;
+          this.directStarted = false;
           const kickPlay = () => {
             if (token !== loadToken) return;
             w.setVolume(0);
             w.play();
+            if (directStarted) { onPlayStart(); return; }
             hintTimer = setTimeout(() => {
               if (!playing && !settled && token === loadToken) {
                 w.isPaused(paused => {
@@ -758,7 +790,7 @@
                     clearTimeout(timer);
                     fadeOutStatic(0.25);
                     setAutoplayHint(true);
-                    statusEl.textContent = "Browser paused audio — tap Play in the SoundCloud player below to start.";
+                    statusEl.textContent = "Browser paused audio — tap Play in SoundCloud in the TAP TO PLAY panel to start.";
                   }
                 });
               }
@@ -776,6 +808,7 @@
               callback: () => {
                 // Re-attach persistent binds (FINISH) after widget reload
                 this.binds.forEach(([ev, cb]) => w.bind(E[ev], cb));
+                if (this.widget === w) this.listenForDirectPlay();
                 kickPlay();
               }
             });
@@ -805,6 +838,9 @@
     youtube: {
       player: null, ready: null, isReady: false, loadedId: null, endCb: null, stateCb: null, errCb: null, expectedItem: null, gain: 1,
       reset() {
+        clearTimeout(this.prebufferTimer);
+        this.prebuffering = false;
+        this.gestureUnlocked = false;
         try { if (this.player && this.player.destroy) this.player.destroy(); } catch (e) {}
         this.player = null; this.ready = null; this.isReady = false; this.loadedId = null; this.stateCb = null; this.errCb = null;
         slots.youtube.innerHTML = "";
@@ -819,9 +855,12 @@
           let initDone = false;
           const initTimer = setTimeout(() => { if (!initDone) { initDone = true; reject(new Error("youtube init timeout")); } }, INIT_TIMEOUT_MS);
           const make = () => {
+            const small = IS_MOBILE || matchMedia("(max-width: 560px)").matches;
+            const rp0 = state === "off" && !STATIONS[station].offAir ? resolveStationPosition(station) : null;
+            const startAt = rp0 && STATIONS[station].items[rp0.item].id === firstId ? Math.max(0, Math.floor(rp0.offset)) : 0;
             this.player = new YT.Player(holder, {
-              width: 320, height: 200, videoId: firstId,
-              playerVars: { playsinline: 1, rel: 0, autoplay: 0, origin: location.origin },
+              width: small ? 200 : 320, height: small ? 113 : 200, videoId: firstId,
+              playerVars: Object.assign({ playsinline: 1, rel: 0, autoplay: 1, mute: 1, origin: location.origin }, startAt > 1 ? { start: startAt } : {}),
               events: {
                 onReady: () => {
                   if (initDone) return;
@@ -829,7 +868,18 @@
                   const ifr = this.player.getIframe();
                   if (ifr) { ifr.title = "YouTube player"; ifr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture"); }
                   this.isReady = true;
+                  this.player.mute();
+                  this.player.setVolume(0);
+                  if (small && this.player.setSize) this.player.setSize(200, 113);
+                  if (state === "off") this.prebuffer();
                   resolve();
+                },
+                onAutoplayBlocked: () => {
+                  note("yt-autoplay-blocked");
+                  if (state === "loading" && current && current.platform === "youtube") {
+                    setAutoplayHint(true);
+                    statusEl.textContent = "Browser paused audio — open the TAP TO PLAY panel above to start YouTube.";
+                  }
                 },
                 onStateChange: e => {
                   // Guard against YouTube loading any out-of-scope video
@@ -858,7 +908,41 @@
         this.ready.catch(() => { this.reset(); });
         return this.ready;
       },
+      prebuffer() {
+        if (!this.isReady || !this.player || state !== "off" || document.hidden) return;
+        const s = STATIONS[station];
+        if (!s || s.offAir) return;
+        const rp = resolveStationPosition(station), item = s.items[rp.item];
+        if (!item || item.platform !== "youtube" || item.id !== this.loadedId) return;
+        clearTimeout(this.prebufferTimer);
+        this.gain = itemGain(item);
+        this.player.mute();
+        this.player.setVolume(0);
+        showSlot("youtube");
+        sourceName.textContent = "YouTube · " + item.by;
+        if (Math.abs(this.player.getCurrentTime() - rp.offset) > 3) this.player.seekTo(Math.max(0, rp.offset), true);
+        this.player.playVideo();
+        this.prebuffering = true;
+        note("yt-prebuffer", { id: item.id });
+        // Limit data used by listeners who open the page but never start the radio.
+        this.prebufferTimer = setTimeout(() => {
+          if (state === "off" && this.player && this.player.pauseVideo) {
+            this.player.pauseVideo();
+            this.prebuffering = false;
+          }
+        }, 30000);
+      },
+      unlockSound() {
+        if (!this.isReady || !this.player || !this.player.unMute || state === "off") return;
+        if (muted) { this.player.mute(); this.player.setVolume(0); return; }
+        if (userGesture || (navigator.userActivation && navigator.userActivation.hasBeenActive)) {
+          this.player.unMute();
+          this.player.setVolume(Math.round(100 * this.gain));
+          note("yt-unmute", { gain: this.gain });
+        }
+      },
       load(item, offset, token) {
+        clearTimeout(this.prebufferTimer);
         this.gain = itemGain(item);
         this.expectedItem = item;
         return this.init(item).then(() => new Promise((resolve, reject) => {
@@ -871,7 +955,7 @@
                 clearTimeout(timer);
                 fadeOutStatic(0.25);
                 setAutoplayHint(true);
-                statusEl.textContent = "Browser paused audio — tap Play in the YouTube player below to start.";
+                statusEl.textContent = "Browser paused audio — open the TAP TO PLAY panel above to start YouTube.";
               }
             }
           }, 4000);
@@ -907,6 +991,9 @@
           this.stateCb = st => {
             if (st === YT.PlayerState.PLAYING && !seeked) {
               seeked = true;
+              if (token === loadToken && state !== "off" && !muted && (userGesture || (navigator.userActivation && navigator.userActivation.hasBeenActive))) {
+                this.unlockSound();
+              }
               clearTimeout(hintTimer);
               clearTimeout(timer);
               timer = setTimeout(() => { if (!done) { done = true; this.errCb = null; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
@@ -916,15 +1003,27 @@
               setTimeout(verify, 100);
             }
           };
-          this.player.setVolume(0);
-          if (muted) this.player.mute(); else this.player.unMute();
-          if (this.loadedId === item.id && this.isReady) {
+          if (token !== loadToken) { done = true; clearTimeout(timer); clearTimeout(hintTimer); resolve(false); return; }
+          const same = this.loadedId === item.id && this.isReady;
+          const alreadyPlaying = same && this.player.getPlayerState && this.player.getPlayerState() === YT.PlayerState.PLAYING;
+          this.prebuffering = false;
+          if (same && this.gestureUnlocked) {
+            this.unlockSound();
             this.player.playVideo();
           } else {
-            this.loadedId = item.id;
-            this.player.loadVideoById({ videoId: item.id });
-            this.player.playVideo();
+            // Begin muted so mobile browsers allow playback and buffering.
+            this.player.mute();
+            this.player.setVolume(0);
+            if (same) {
+              this.player.playVideo();
+            } else {
+              this.loadedId = item.id;
+              this.player.loadVideoById({ videoId: item.id, startSeconds: Math.max(0, Math.floor(targetOffsetFor(item))) });
+              this.player.playVideo();
+            }
           }
+          this.gestureUnlocked = false;
+          if (alreadyPlaying) this.stateCb(YT.PlayerState.PLAYING);
         }));
       },
       checkScope(item) {
@@ -1001,7 +1100,7 @@
               if (token !== loadToken) { done = true; clearTimeout(timer); resolve(false); return; }
               if (isPaused) {
                 setAutoplayHint(true);
-                statusEl.textContent = "Browser paused Mixcloud — tap Play in the player below to start.";
+                statusEl.textContent = "Browser paused Mixcloud — tap Play in Mixcloud in the TAP TO PLAY panel to start.";
                 if (tries < 2) { tries++; await w.play(); setTimeout(verify, 800); return; }
                 // Wait for user tap in the Mixcloud embed instead of falsely skipping with SECTOR NOT FOUND
                 clearTimeout(timer);
@@ -1046,13 +1145,17 @@
               const silence = () => {
                 if (!done && token === loadToken && w.setVolume) Promise.resolve(w.setVolume(0)).catch(() => {});
               };
+              let finishStart;
               const started = new Promise(res => {
                 let finDone = false;
-                const fin = () => { if (!finDone) { finDone = true; silence(); res(); } };
-                if (w.events.play) w.events.play.on(fin);
-                setTimeout(fin, 5000);
+                finishStart = () => { if (!finDone) { finDone = true; silence(); res(); } };
+                if (w.events.play) w.events.play.on(finishStart);
+                setTimeout(finishStart, 5000);
               });
-              await w.play();
+              const directStarted = !!this.directStarted && this.loadedFeed === item.feed && token === loadToken;
+              this.directStarted = false;
+              if (directStarted) finishStart();
+              else await w.play();
               await started;
               await new Promise(r => setTimeout(r, 250));
               const want = targetOffsetFor(item);
@@ -1120,6 +1223,20 @@
     }
   }
   function prewarmCurrentAndAdjacent() {
+    if (startUI.ready && IS_TOUCH && state === "off") {
+      prepareTouchStart(true);
+      prewarmStation(nextOnAirStation(station, 1), false);
+      prewarmStation(nextOnAirStation(station, -1), false);
+      return;
+    }
+    if (startUI.ready && state === "off") {
+      const s = STATIONS[station];
+      const item = s && !s.offAir ? s.items[resolveStationPosition(station).item] : null;
+      if (item && item.platform === "youtube" && !adapters.youtube.ready && !startUI.desktopYtStarted) {
+        startUI.desktopYtStarted = true;
+        adapters.youtube.init(item).catch(() => {});
+      }
+    }
     prewarmStation(station, true);
     prewarmStation(nextOnAirStation(station, 1), false);
     prewarmStation(nextOnAirStation(station, -1), false);
@@ -1200,13 +1317,14 @@
       dialPos = i; drawDial();
     }, sweepMs);
     // Load the next station during the tuning blip instead of waiting for it to finish.
-    playStation(i, { keepStatic: true });
+    playStation(i, { keepStatic: true, gesture: !!(navigator.userActivation ? navigator.userActivation.isActive : userGesture) });
   }
 
   function pauseAll() { cancelBlend(); Object.values(adapters).forEach(a => { try { a.pause(); } catch (e) {} }); }
 
   function playStation(i, opts) {
     const o = opts || {};
+    if (startUI.ready && startUI.blocked) setAutoplayHint(false);
     const skip = o.skip || 0;
     const retry = o.retry || 0;
     const token = ++loadToken;
@@ -1244,7 +1362,22 @@
       snowStart();
     }
 
-    adapters[item.platform].load(item, offset, token).then(res => {
+    if (item.platform === "youtube" && userGesture && o.gesture) {
+      const yt = adapters.youtube;
+      if (yt.isReady && yt.player && yt.loadedId === item.id) {
+        yt.gain = itemGain(item);
+        yt.unlockSound();
+        yt.player.playVideo();
+        yt.gestureUnlocked = true;
+      } else if (yt.isReady && yt.player && !muted) {
+        // Unlock the existing player during the station-change gesture; load() buffers the new video muted.
+        yt.gain = itemGain(item);
+        yt.unlockSound();
+      }
+    }
+    const loadingPromise = adapters[item.platform].load(item, offset, token);
+    if (item.platform === "mixcloud" && startUI.ready) syncMixLoading();
+    loadingPromise.then(res => {
       if (token !== loadToken || res === false) return;
       const finishPlay = () => {
         if (token !== loadToken) return;
@@ -1332,14 +1465,39 @@
   }
 
   /* ---------- Power ---------- */
-  function powerOn() {
+  function powerOn(directItem) {
+    userGesture = true;
     audio(); // unlock Web Audio synchronously inside user gesture
+    clearTimeout(adapters.youtube.prebufferTimer);
+    if (!STATIONS[station].offAir) {
+      const rp = resolveStationPosition(station);
+      const item = directItem || STATIONS[station].items[rp.item];
+      const yt = adapters.youtube;
+      if (item.platform === "youtube" && yt.isReady && yt.player && yt.loadedId === item.id) {
+        // This runs before playStation, while state is still off.
+        yt.gain = itemGain(item);
+        if (!muted) {
+          yt.player.unMute();
+          yt.player.setVolume(Math.round(100 * yt.gain));
+          note("yt-unmute", { gain: yt.gain, gesture: true });
+        } else yt.player.mute();
+        yt.player.playVideo();
+        yt.gestureUnlocked = true;
+      }
+    }
     powerBtn.textContent = "[ POWER OFF ]"; powerBtn.setAttribute("aria-pressed", "true");
     liveEl.textContent = "● LIVE";
     if (STATIONS[station].offAir) { enterOffAirStation(station); return; }
+    restoreDirect();
     startHoldingStatic({ maxMs: HOLD_STATIC_MAX_MS });
     snowStart();
-    playStation(station, { keepStatic: true });
+    const directIdx = directItem ? STATIONS[station].items.indexOf(directItem) : -1;
+    if (directIdx >= 0) {
+      const rp = resolveStationPosition(station);
+      if (rp.item === directIdx) playStation(station, { keepStatic: true });
+      else playStation(station, { forcedItem: directIdx, forcedOffset: 0, keepStatic: true });
+    } else playStation(station, { keepStatic: true });
+    syncStartUI();
   }
   function powerOff() {
     snapshotCurrentStation();
@@ -1350,6 +1508,9 @@
     powerBtn.textContent = "[ POWER ON ]"; powerBtn.setAttribute("aria-pressed", "false");
     liveEl.textContent = "○ OFF AIR";
     showStationIdle();
+    startUI.key = "";
+    syncStartUI();
+    if (IS_TOUCH) prepareTouchStart(false);
   }
   powerBtn.addEventListener("click", () => { if (state === "off") powerOn(); else powerOff(); });
   powerBtn.addEventListener("pointerenter", prewarmCurrentAndAdjacent, { once: true });
@@ -1512,6 +1673,8 @@
       });
     } else if (state === "off") {
       const s = STATIONS[station];
+      if (startUI.ready && startUI.started && IS_TOUCH) prepareTouchStart(!userGesture);
+      syncStartUI();
       if (!s.offAir) {
         const rp = resolveStationPosition(station), item = s.items[rp.item];
         elapsedEl.textContent = fmt(rp.offset); remainEl.textContent = "-" + fmt(item.duration - rp.offset);
@@ -1521,6 +1684,290 @@
   }
   setInterval(tick, 1000);
 
+
+  /* ---------- Touch start: expose the embed's own play button without moving its iframe ---------- */
+  const startPanel = $("#rd-start"), startBtn = $("#rd-start-btn"), startHole = $("#rd-start-hole");
+  const startMain = $("#rd-start-main"), startSub = $("#rd-start-sub"), startNote = $("#rd-start-note"), startStation = $("#rd-start-station");
+  // Measured player controls with a 320 x 166 embed.
+  const DIRECT_CONTROLS = {
+    soundcloud: { x: 9, y: 12, size: 41 },
+    mixcloud: { x: 182, y: 42, size: 33 }
+  };
+
+  function adapterMatches(platform, item) {
+    const a = adapters[platform];
+    if (!a || !item || !a.isReady) return false;
+    if (platform === "soundcloud") return a.loadedUrl === item.url;
+    if (platform === "mixcloud") return a.loadedFeed === item.feed;
+    return a.loadedId === item.id;
+  }
+  function itemKey(item) { return item ? item.platform + ":" + item.url : ""; }
+
+  function clearMixLoading() {
+    const slot = slots.mixcloud;
+    if (!slot.classList.contains("rd-mix-loading")) return;
+    slot.classList.remove("rd-mix-loading");
+    if (!slot.classList.contains("rd-direct")) slot.removeAttribute("style");
+  }
+
+  function restoreDirect() {
+    Object.values(slots).forEach(slot => {
+      if (!slot.classList.contains("rd-direct")) return;
+      slot.classList.remove("rd-direct");
+      slot.removeAttribute("style");
+      const f = slot.querySelector("iframe");
+      if (f) f.removeAttribute("style");
+    });
+    framesEl.style.removeProperty("min-height");
+    if (startPanel) startPanel.classList.remove("is-direct");
+  }
+
+  function placeDirect(platform) {
+    if (platform === "mixcloud") clearMixLoading();
+    const slot = slots[platform], f = slot && slot.querySelector("iframe"), ctl = DIRECT_CONTROLS[platform];
+    if (!f || !ctl || startPanel.hidden) { restoreDirect(); return; }
+    Object.entries(slots).forEach(([k, el]) => {
+      if (k !== platform && el.classList.contains("rd-direct")) {
+        el.classList.remove("rd-direct"); el.removeAttribute("style");
+        const other = el.querySelector("iframe"); if (other) other.removeAttribute("style");
+      }
+    });
+    // .rd-frames is positioned, so absolute slots are placed relative to it, not to #radio.
+    const rr = framesEl.getBoundingClientRect(), hr = startHole.getBoundingClientRect();
+    const size = hr.width, scale = size / ctl.size;
+    if (!slot.classList.contains("rd-direct")) {
+      const h = f.getBoundingClientRect().height;
+      if (slot.classList.contains("is-active") && h > 0) framesEl.style.minHeight = h + "px";
+    }
+    slot.classList.add("rd-direct");
+    Object.assign(slot.style, {
+      left: (hr.left - rr.left - framesEl.clientLeft + framesEl.scrollLeft) + "px",
+      top: (hr.top - rr.top - framesEl.clientTop + framesEl.scrollTop) + "px",
+      width: size + "px", height: size + "px"
+    });
+    f.style.setProperty("transform", "scale(" + scale + ")");
+    f.style.setProperty("left", (-ctl.x * scale) + "px");
+    f.style.setProperty("top", (-ctl.y * scale) + "px");
+    startPanel.classList.add("is-direct");
+  }
+
+  function prepareTouchStart(prebuffer) {
+    if (!startUI.ready || !IS_TOUCH || state !== "off") return;
+    const s = STATIONS[station];
+    if (!s || s.offAir) { restoreDirect(); syncStartUI(); return; }
+    const rp = resolveStationPosition(station), item = s.items[rp.item];
+    if (!item) return;
+    const key = station + "|" + itemKey(item);
+    if (startUI.key === key) { syncStartUI(); return; }
+
+    const a = adapters[item.platform];
+    const alreadyLoadingOther = a.ready && !a.isReady;
+    // Wait for an existing initialization to finish before changing its track.
+    if (alreadyLoadingOther) {
+      restoreDirect();
+      const pending = a.ready;
+      if (startUI.pending !== pending) {
+        startUI.pending = pending;
+        pending.then(() => { startUI.pending = null; syncStartUI(); if (state === "off") prepareTouchStart(prebuffer); },
+          () => { startUI.pending = null; syncStartUI(); });
+      }
+      return;
+    }
+
+    Object.entries(adapters).forEach(([k, other]) => {
+      if (k !== item.platform && other.isReady) { try { other.pause(); } catch (e) {} }
+    });
+    restoreDirect();
+    startUI.key = key;
+    startUI.item = item;
+    showSlot(item.platform);
+    sourceName.textContent = ({ soundcloud: "SoundCloud", youtube: "YouTube", mixcloud: "Mixcloud" })[item.platform] + " · " + item.by;
+    mixLink.href = item.url;
+    mixLink.textContent = "Open this mix on " + ({ soundcloud: "SoundCloud", youtube: "YouTube", mixcloud: "Mixcloud" })[item.platform];
+
+    let ready;
+    if (!a.ready) {
+      ready = a.init(item);
+      if (item.platform === "youtube" && !prebuffer) {
+        // A newly created player starts muted prebuffering itself; stop it after an explicit power-off.
+        ready.then(() => { if (state === "off") { clearTimeout(a.prebufferTimer); a.pause(); } }, () => {});
+      }
+    } else if (adapterMatches(item.platform, item)) {
+      ready = Promise.resolve();
+      if (item.platform === "youtube" && prebuffer) a.prebuffer();
+    } else if (item.platform === "soundcloud") {
+      a.loadedUrl = item.url;
+      ready = new Promise(resolve => {
+        a.widget.load(item.url, {
+          auto_play: false, show_teaser: false, visual: false, hide_related: true,
+          show_comments: false, show_user: true, show_reposts: false, buying: false,
+          sharing: false, download: false,
+          callback: () => {
+            if (window.SC) a.binds.forEach(([ev, cb]) => a.widget.bind(SC.Widget.Events[ev], cb));
+            a.listenForDirectPlay();
+            resolve();
+          }
+        });
+      });
+      startUI.changing = ready;
+      ready.then(() => { if (startUI.changing === ready) startUI.changing = null; syncStartUI(); });
+    } else if (item.platform === "mixcloud") {
+      a.loadedFeed = item.feed;
+      ready = Promise.resolve(a.widget.load(item.feed, false));
+      startUI.changing = ready;
+      ready.then(() => { if (startUI.changing === ready) startUI.changing = null; syncStartUI(); },
+        () => { if (startUI.changing === ready) startUI.changing = null; syncStartUI(); });
+    } else {
+      a.loadedId = item.id;
+      ready = Promise.resolve();
+      if (prebuffer) {
+        a.player.mute();
+        a.player.loadVideoById({ videoId: item.id, startSeconds: Math.max(0, Math.floor(rp.offset)) });
+        a.prebuffer();
+      } else if (a.player.cueVideoById) a.player.cueVideoById(item.id);
+    }
+    Promise.resolve(ready).then(() => {
+      if (state !== "off" || startUI.key !== key) return;
+      if (item.platform === "soundcloud" && a.widget) a.widget.setVolume(0);
+      syncStartUI();
+      // The embed may finish its own layout shortly after reporting ready.
+      setTimeout(syncStartUI, 300);
+    }, () => { if (startUI.key === key) { restoreDirect(); syncStartUI(); } });
+    syncStartUI();
+  }
+
+  function syncMixLoading() {
+    const slot = slots.mixcloud, a = adapters.mixcloud;
+    const loading = IS_TOUCH && state === "loading" && current && current.platform === "mixcloud" && !startUI.blocked;
+    if (!loading) { clearMixLoading(); return; }
+    if (slot.classList.contains("rd-mix-loading")) return;
+    const f = slot.querySelector("iframe");
+    if (!f || slot.classList.contains("rd-direct")) return;
+    const r = f.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight && r.height > 0) return;
+    slot.classList.add("rd-mix-loading");
+  }
+
+  function syncStartUI() {
+    if (!startUI.ready || !startPanel) return;
+    const blocked = !!startUI.blocked && state !== "off" && state !== "playing" && !!current;
+    const initial = state === "off" && IS_TOUCH;
+    const visible = initial || blocked;
+    syncMixLoading();
+    startPanel.hidden = !visible;
+    radio.classList.toggle("has-start", visible);
+    if (!visible) { restoreDirect(); return; }
+
+    const s = STATIONS[station];
+    if (!s) return;
+    const item = blocked ? STATIONS[current.station].items[current.item] : (!s.offAir ? s.items[resolveStationPosition(station).item] : null);
+    startMain.textContent = blocked ? "TAP TO PLAY" : "POWER ON";
+    startSub.textContent = blocked ? "TAP TO TUNE IN" : "TAP TO TUNE IN";
+    startStation.textContent = "A:\\RADIO> " + s.freq.toFixed(1) + " FM  " + s.name;
+
+    const direct = item && DIRECT_CONTROLS[item.platform] && adapterMatches(item.platform, item) && (blocked || !startUI.changing);
+    startUI.directItem = direct ? item : null;
+    // Mixcloud waits until its embed is in the viewport before initializing.
+    const waitingMix = item && item.platform === "mixcloud" && adapters.mixcloud.ready &&
+      !adapters.mixcloud.isReady && adapters.mixcloud.loadedFeed === item.feed &&
+      slots.mixcloud.querySelector("iframe");
+    if (!direct && waitingMix) {
+      placeDirect("mixcloud");
+      startNote.textContent = "Loading Mixcloud...";
+    } else if (direct) {
+      placeDirect(item.platform);
+      const name = item.platform === "soundcloud" ? "SoundCloud" : "Mixcloud";
+      startNote.textContent = "Tap the " + name + " play button.";
+    } else {
+      restoreDirect();
+      startNote.textContent = item ? item.title : "Choose a station to tune in.";
+    }
+  }
+
+  window.addEventListener("message", e => {
+    if (!startUI.ready) return;
+    let data = e.data;
+    if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
+    if (!data || typeof data !== "object") return;
+    let platform = null;
+    const scFrame = slots.soundcloud.querySelector("iframe"), mcFrame = slots.mixcloud.querySelector("iframe");
+    if (scFrame && e.source === scFrame.contentWindow && /^https:\/\/(w|wt)\.soundcloud\.com$/.test(e.origin) && data.method === "play") platform = "soundcloud";
+    if (mcFrame && e.source === mcFrame.contentWindow && e.origin === "https://player-widget.mixcloud.com" &&
+        data.mixcloud === "playerWidget" && data.type === "event" && data.data && data.data.eventName === "play") platform = "mixcloud";
+    if (!platform) {
+      // The existing SoundCloud source panel is also a valid direct start.
+      return;
+    }
+    acceptDirectPlay(platform);
+  });
+
+  function acceptDirectPlay(platform) {
+    if (state === "off" && IS_TOUCH) {
+      const shown = slots[platform].classList.contains("rd-direct") || slots[platform].classList.contains("is-active");
+      const item = startUI.item;
+      if (!shown || !item || item.platform !== platform || !adapterMatches(platform, item)) return;
+      adapters[platform].directStarted = true;
+      note("direct-start", { platform });
+      powerOn(item);
+    } else if (startUI.blocked && current && current.platform === platform) {
+      userGesture = true;
+      audio();
+      note("direct-resume", { platform });
+      setAutoplayHint(false);
+    }
+  }
+
+  // Fallback if a provider omits its play event: poll only while waiting for a direct start.
+  let directPollBusy = { soundcloud: false, mixcloud: false };
+  setInterval(() => {
+    if (!startUI.ready || startPanel.hidden) return;
+    const off = state === "off" && IS_TOUCH;
+    const blocked = startUI.blocked && current && state !== "off";
+    if (!off && !blocked) return;
+    const item = off ? startUI.item : STATIONS[current.station].items[current.item];
+    if (!item || !DIRECT_CONTROLS[item.platform] || !adapterMatches(item.platform, item)) return;
+    if (off && startUI.changing) return;
+    const platform = item.platform, a = adapters[platform], token = loadToken, widget = a.widget;
+    if (directPollBusy[platform]) return;
+    directPollBusy[platform] = true;
+    const check = paused => {
+      directPollBusy[platform] = false;
+      if (paused !== false || token !== loadToken || widget !== a.widget || startPanel.hidden) return;
+      const nowItem = state === "off" ? startUI.item : (current && STATIONS[current.station].items[current.item]);
+      if (nowItem !== item || !adapterMatches(platform, item) || (state === "off" && startUI.changing)) return;
+      acceptDirectPlay(platform);
+    };
+    try {
+      if (platform === "soundcloud") widget.isPaused(check);
+      else Promise.resolve(widget.getIsPaused()).then(check, () => { directPollBusy[platform] = false; });
+    } catch (e) { directPollBusy[platform] = false; }
+  }, 600);
+
+  if (startBtn) startBtn.addEventListener("click", () => {
+    if (state === "off") { powerOn(); return; }
+    if (current && startUI.blocked) {
+      userGesture = true;
+      audio();
+      const a = adapters[current.platform];
+      try {
+        if (current.platform === "youtube") {
+          a.unlockSound();
+          if (a.player && a.player.playVideo) a.player.playVideo();
+        } else a.play();
+      } catch (e) {}
+    }
+  });
+
+  // Reuse existing players on station changes and send play within the listener's gesture.
+  ["click", "keydown", "pointerup"].forEach(type => radio.addEventListener(type, e => {
+    if (!e.isTrusted) return;
+    if (type === "keydown" && !["ArrowLeft", "ArrowRight", "Home", "End", "p", "P", "Enter", " "].includes(e.key)) return;
+    if (state !== "off") {
+      userGesture = true;
+      if (actx && actx.state !== "running") actx.resume().catch(() => {});
+    }
+  }, true));
+
   /* ---------- Init ---------- */
   setState("off");
   if (params.get("station")) {
@@ -1528,8 +1975,26 @@
     if (n >= 1 && n <= STATIONS.length) { station = n - 1; dialPos = station; }
   }
   drawDial(); showStationIdle(); tick();
+  startUI.ready = true;
+  radio.classList.toggle("is-mobile", IS_MOBILE);
+  if (startPanel && window.ResizeObserver) {
+    const ro = new ResizeObserver(() => syncStartUI());
+    ro.observe(radio); ro.observe(startPanel);
+  }
+  window.addEventListener("resize", syncStartUI);
+  window.addEventListener("load", syncStartUI);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncStartUI);
+  document.addEventListener("visibilitychange", () => {
+    if (state !== "off") return;
+    const yt = adapters.youtube;
+    if (document.hidden && yt.prebuffering) {
+      clearTimeout(yt.prebufferTimer);
+      yt.pause(); yt.prebuffering = false;
+    }
+  });
+  syncStartUI();
   // Warm current station player + adjacent scripts shortly after load (silent, zero audio).
-  setTimeout(prewarmCurrentAndAdjacent, 150);
+  setTimeout(() => { startUI.started = true; prewarmCurrentAndAdjacent(); }, 150);
 
   window.FDRadio = {
     stations: STATIONS, epoch: EPOCH, livePosition, resolveStationPosition, now,

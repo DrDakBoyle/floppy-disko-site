@@ -84,3 +84,45 @@
 .rd-preset.is-off-air:hover, .rd-preset.is-off-air:focus-visible { background: transparent; color: var(--dim); outline: 1px dashed var(--dim); }
 .rd-preset.is-off-air:hover b, .rd-preset.is-off-air:focus-visible b { color: var(--dim); }
 .rd-preset small { display: block; font-size: 12px; line-height: 14px; color: var(--dim); }
+
+/* Touch start control. The cropped embed sits over the play-button area without moving the iframe. */
+.radio { position: relative; }
+.rd-start { margin: 0 0 16px; border: 2px solid var(--yellow); background: var(--purple); box-shadow: 4px 4px 0 #2a1235; }
+.rd-start[hidden] { display: none; }
+.radio .rd-start-btn { display: block; width: 100%; min-height: 164px; padding: 12px; border: 0; background: var(--purple); color: var(--screen);
+  font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.radio .rd-start-btn:focus-visible { outline: 3px solid var(--text); outline-offset: -5px; }
+.rd-start-station { display: block; font-size: 13px; line-height: 18px; margin-bottom: 10px; }
+.rd-start-main { display: flex; align-items: center; gap: 16px; }
+.rd-start-hole { display: flex; flex: 0 0 88px; align-items: center; justify-content: center; width: 88px; height: 88px;
+  box-sizing: border-box; background: var(--screen); color: var(--yellow); font-size: 36px; box-shadow: 0 0 0 2px var(--screen); }
+.rd-start-copy { display: flex; flex-direction: column; min-width: 0; overflow-wrap: normal; }
+.rd-start-copy b { font-weight: normal; font-size: 36px; line-height: 42px; }
+.rd-start-copy > span { font-size: 20px; line-height: 26px; margin-top: 6px; }
+.rd-start-note { display: block; margin-top: 10px; font-size: 13px; line-height: 18px; }
+.radio.has-start[data-state="off"] .rd-power { display: none; }
+
+.radio .rd-frame.rd-direct { display: block; position: absolute; z-index: 5; overflow: hidden; margin: 0; padding: 0; background: var(--screen); }
+.radio .rd-frame.rd-direct iframe { position: absolute; display: block; width: 320px; max-width: none; height: 166px; border: 0; transform-origin: 0 0; }
+.radio.has-start .rd-frames:has(.rd-direct) { min-height: 0; }
+
+/* Smaller mobile YouTube viewport encourages lower-bandwidth video. Keep a real, rendered size. */
+@media (max-width: 560px) {
+  .radio .rd-frame-yt iframe { width: 200px; max-width: 100%; height: 113px; }
+}
+.radio.is-mobile .rd-frame-yt iframe { width: 200px; max-width: 100%; height: 113px; }
+
+@media (max-width: 350px) {
+  .rd-start-main { gap: 10px; }
+  .rd-start-hole { flex-basis: 72px; width: 72px; height: 72px; }
+  .radio .rd-start-btn { padding: 10px; }
+  .rd-start-copy b { font-size: 28px; line-height: 34px; }
+  .rd-start-copy > span { font-size: 16px; line-height: 22px; }
+}
+.radio .rd-frame.rd-direct { outline: 2px solid var(--yellow); outline-offset: 1px; }
+
+/* Mixcloud needs to be on screen to initialize; show it briefly when changing to a Mixcloud mix. */
+.radio .rd-frame.rd-mix-loading {
+  display: block; position: fixed; z-index: 20; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(320px, calc(100vw - 16px)); background: var(--screen); border: 2px solid var(--yellow);
+}
