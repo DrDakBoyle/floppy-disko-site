@@ -15,6 +15,9 @@
   const STATION_MEMORY_MS = 10 * 60 * 1000; // 10 minutes away before resetting to global live clock
   const MEMORY_STORAGE_KEY = "fd_radio_station_memory_v1";
   const HOLD_STATIC_MAX_MS = 12000;         // cap holding static at 12 s before error/skip fallback
+  const IS_MOBILE = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+  const LOAD_TIMEOUT_MS = IS_MOBILE ? 24000 : 16000; // more headroom on mobile/cellular before timing out
+  const INIT_TIMEOUT_MS = IS_MOBILE ? 15000 : 12000; // guard against wedged widget READY
   const TUNING_BLIP_MS = 280;               // short tuning blip; loading starts immediately in parallel
   const BLEND_MS = 700;                     // player volume rises while static fades out
 
@@ -338,7 +341,7 @@
     const probe = document.createElement("span"); probe.textContent = "0000000000"; probe.style.visibility = "hidden";
     scaleEl.append(probe); cw = probe.getBoundingClientRect().width / 10 || 8; probe.remove(); return cw;
   }
-  new ResizeObserver(() => { cw = 0; drawDial(); }).observe(dial);
+  new ResizeObserver(() => { cw = 0; snowCw = 0; drawDial(); }).observe(dial);
 
   function showDialReadout() {
     const near = Math.round(dialPos);
@@ -576,10 +579,23 @@
   }
 
   /* ---------- Snow ---------- */
-  let snowTimer = 0;
+  let snowTimer = 0, snowCw = 0;
   const SNOW = "░▒▓█▓▒░ ▒▓░█ ▓░▒";
+  function snowCharWidth() {
+    if (snowCw) return snowCw;
+    const probe = document.createElement("span");
+    probe.textContent = "██████████";
+    probe.style.visibility = "hidden";
+    probe.style.position = "absolute";
+    snowEl.append(probe);
+    snowCw = probe.getBoundingClientRect().width / 10 || 8;
+    probe.remove();
+    return snowCw;
+  }
   function snowFrame() {
-    const cols = Math.ceil(snowEl.clientWidth / (charWidth() || 8)), rows = Math.ceil(snowEl.clientHeight / 14);
+    const cwNow = snowCharWidth();
+    const cols = Math.max(1, Math.ceil(snowEl.clientWidth / cwNow));
+    const rows = Math.ceil(snowEl.clientHeight / 14);
     let out = "";
     for (let r = 0; r < rows; r++) { let line = ""; for (let c = 0; c < cols; c++) line += SNOW[Math.floor(Math.random() * SNOW.length)]; out += line + "\n"; }
     snowEl.textContent = out;
@@ -639,6 +655,10 @@
   const adapters = {
     soundcloud: {
       widget: null, frame: null, ready: null, isReady: false, loadedUrl: null, binds: [], gain: 1,
+      reset() {
+        this.ready = null; this.widget = null; this.frame = null; this.isReady = false; this.loadedUrl = null;
+        slots.soundcloud.innerHTML = "";
+      },
       init(initialItem) {
         if (this.ready) return this.ready;
         const firstUrl = (initialItem && initialItem.url) || STATIONS[0].items[0].url;
@@ -647,16 +667,20 @@
         this.frame = makeFrame(slots.soundcloud, scUrl(firstUrl, false), {
           allow: "autoplay; encrypted-media", title: "SoundCloud player"
         });
-        this.ready = loadScript("https://w.soundcloud.com/player/api.js").then(() => new Promise(resolve => {
+        this.ready = loadScript("https://w.soundcloud.com/player/api.js").then(() => new Promise((resolve, reject) => {
+          let done = false;
+          const initTimer = setTimeout(() => { if (!done) { done = true; reject(new Error("soundcloud init timeout")); } }, INIT_TIMEOUT_MS);
           this.widget = SC.Widget(this.frame);
           this.widget.bind(SC.Widget.Events.READY, () => {
+            if (done) return;
+            done = true; clearTimeout(initTimer);
             this.isReady = true;
             this.binds.forEach(([ev, cb]) => this.widget.bind(SC.Widget.Events[ev], cb));
             resolve();
           });
         }));
-        // Script blocked (ad/tracker blockers, CSP): mark handled, allow a retry later.
-        this.ready.catch(() => { this.ready = null; this.widget = null; this.isReady = false; this.loadedUrl = null; });
+        // Script blocked or init timed out: mark handled, allow a clean retry later.
+        this.ready.catch(() => { this.reset(); });
         return this.ready;
       },
       // Fast synchronous play inside user click when prewarmed with the exact mix!
@@ -664,28 +688,33 @@
       load(item, offset, token) {
         this.gain = itemGain(item);
         const fast = this.canSyncPlay(item);
+        // Kick play synchronously inside the user tap gesture when already prewarmed
+        if (fast) {
+          try { this.widget.setVolume(0); this.widget.play(); } catch (e) {}
+        }
         const startPromise = fast ? Promise.resolve() : this.init(item);
         return startPromise.then(() => new Promise((resolve, reject) => {
           const w = this.widget, E = SC.Widget.Events;
           if (!w) return reject(new Error("soundcloud unavailable"));
           let playing = false, seekSent = false, tries = 0, settled = false, hintTimer = 0, prevPos = null, lastSeekAt = performance.now();
+          let timer = 0;
           const cleanup = () => {
             w.unbind(E.PLAY); w.unbind(E.ERROR); w.unbind(E.PLAY_PROGRESS);
             clearTimeout(timer); clearTimeout(hintTimer);
           };
-          const timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, HOLD_STATIC_MAX_MS + 1000);
+          timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
           const verify = () => w.getPosition(p => {
             if (settled) return;
             if (token !== loadToken) { settled = true; cleanup(); resolve(false); return; }
             const want = targetOffsetFor(item) * 1000;
             if (Math.abs(p - want) > 6000 && tries < 3) {
               prevPos = null;
-              if (performance.now() - lastSeekAt > 550) { tries++; lastSeekAt = performance.now(); w.seekTo(Math.round(want)); }
-              setTimeout(verify, 100); return;
+              if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); w.seekTo(Math.round(want)); }
+              setTimeout(verify, 150); return;
             }
             if (prevPos == null || p <= prevPos + 20) {
               if (prevPos == null || p < prevPos) prevPos = p;
-              setTimeout(verify, 80); return;
+              setTimeout(verify, 100); return;
             }
             note("sc-position", { pos: Math.round(p), want: Math.round(want) });
             // Guard: verify SoundCloud is playing our track, not a related track
@@ -705,12 +734,16 @@
           w.bind(E.PLAY, () => {
             if (playing || settled) return; playing = true;
             setAutoplayHint(false);
+            clearTimeout(hintTimer);
+            // Restart load timer once playback actually begins so seeking/buffering has a clean window
+            clearTimeout(timer);
+            timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
             if (!seekSent) {
               seekSent = true;
               const targetMs = Math.round(targetOffsetFor(item) * 1000);
               if (targetMs > 1000) w.seekTo(targetMs);
               lastSeekAt = performance.now();
-              setTimeout(verify, 80);
+              setTimeout(verify, 100);
             }
           });
           const kickPlay = () => {
@@ -721,6 +754,9 @@
               if (!playing && !settled && token === loadToken) {
                 w.isPaused(paused => {
                   if (paused && !settled && token === loadToken) {
+                    // Browser blocked cross-origin autoplay (common on iOS Safari): wait for user tap instead of falsely skipping with SECTOR NOT FOUND.
+                    clearTimeout(timer);
+                    fadeOutStatic(0.25);
                     setAutoplayHint(true);
                     statusEl.textContent = "Browser paused audio — tap Play in the SoundCloud player below to start.";
                   }
@@ -768,19 +804,28 @@
     },
     youtube: {
       player: null, ready: null, isReady: false, loadedId: null, endCb: null, stateCb: null, errCb: null, expectedItem: null, gain: 1,
+      reset() {
+        try { if (this.player && this.player.destroy) this.player.destroy(); } catch (e) {}
+        this.player = null; this.ready = null; this.isReady = false; this.loadedId = null; this.stateCb = null; this.errCb = null;
+        slots.youtube.innerHTML = "";
+      },
       init(initialItem) {
         if (this.ready) return this.ready;
         const firstId = (initialItem && initialItem.id) || STATIONS[6].items[0].id;
         this.loadedId = firstId;
         this.isReady = false;
         const holder = document.createElement("div"); slots.youtube.append(holder);
-        this.ready = loadScript("https://www.youtube.com/iframe_api").then(() => new Promise(resolve => {
+        this.ready = loadScript("https://www.youtube.com/iframe_api").then(() => new Promise((resolve, reject) => {
+          let initDone = false;
+          const initTimer = setTimeout(() => { if (!initDone) { initDone = true; reject(new Error("youtube init timeout")); } }, INIT_TIMEOUT_MS);
           const make = () => {
             this.player = new YT.Player(holder, {
               width: 320, height: 200, videoId: firstId,
               playerVars: { playsinline: 1, rel: 0, autoplay: 0, origin: location.origin },
               events: {
                 onReady: () => {
+                  if (initDone) return;
+                  initDone = true; clearTimeout(initTimer);
                   const ifr = this.player.getIframe();
                   if (ifr) { ifr.title = "YouTube player"; ifr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture"); }
                   this.isReady = true;
@@ -810,7 +855,7 @@
           if (window.YT && YT.Player) make();
           else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev && prev(); make(); }; }
         }));
-        this.ready.catch(() => { this.ready = null; this.isReady = false; this.loadedId = null; holder.remove(); });
+        this.ready.catch(() => { this.reset(); });
         return this.ready;
       },
       load(item, offset, token) {
@@ -818,17 +863,28 @@
         this.expectedItem = item;
         return this.init(item).then(() => new Promise((resolve, reject) => {
           let tries = 0, done = false, seeked = false, prevPos = null, lastSeekAt = performance.now();
-          const timer = setTimeout(() => { if (!done) { done = true; this.errCb = null; reject(new Error("timeout")); } }, HOLD_STATIC_MAX_MS + 1000);
+          let timer = setTimeout(() => { if (!done) { done = true; clearTimeout(hintTimer); this.errCb = null; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
+          const hintTimer = setTimeout(() => {
+            if (!done && !seeked && token === loadToken && this.player && this.player.getPlayerState) {
+              const st = this.player.getPlayerState();
+              if (st === YT.PlayerState.UNSTARTED || st === YT.PlayerState.CUED || st === YT.PlayerState.PAUSED) {
+                clearTimeout(timer);
+                fadeOutStatic(0.25);
+                setAutoplayHint(true);
+                statusEl.textContent = "Browser paused audio — tap Play in the YouTube player below to start.";
+              }
+            }
+          }, 4000);
           this.errCb = () => {
-            if (!done) { done = true; clearTimeout(timer); reject(new Error("youtube error")); return; }
+            if (!done) { done = true; clearTimeout(timer); clearTimeout(hintTimer); reject(new Error("youtube error")); return; }
             if (state === "playing" && current && current.platform === "youtube") stall("youtube error");
           };
           const verify = () => {
             if (done) return;
-            if (token !== loadToken) { done = true; clearTimeout(timer); resolve(false); return; }
+            if (token !== loadToken) { done = true; clearTimeout(timer); clearTimeout(hintTimer); resolve(false); return; }
             const vd = this.player.getVideoData && this.player.getVideoData();
             if (vd && vd.video_id && !isExpectedItem(item, vd.video_id)) {
-              done = true; clearTimeout(timer);
+              done = true; clearTimeout(timer); clearTimeout(hintTimer);
               try { this.player.stopVideo(); } catch {}
               handleOutOfScope("youtube", vd.video_id, item.id);
               resolve(false); return;
@@ -836,25 +892,28 @@
             const p = this.player.getCurrentTime(), want = targetOffsetFor(item);
             if (Math.abs(p - want) > 6 && tries < 3) {
               prevPos = null;
-              if (performance.now() - lastSeekAt > 750) { tries++; lastSeekAt = performance.now(); this.player.seekTo(want, true); }
-              setTimeout(verify, 100); return;
+              if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); this.player.seekTo(want, true); }
+              setTimeout(verify, 150); return;
             }
             if (prevPos == null || p <= prevPos + 0.02) {
               if (prevPos == null || p < prevPos) prevPos = p;
-              setTimeout(verify, 80); return;
+              setTimeout(verify, 100); return;
             }
             note("yt-position", { pos: Math.round(p), want: Math.round(want) });
-            done = true; clearTimeout(timer); setAutoplayHint(false);
+            done = true; clearTimeout(timer); clearTimeout(hintTimer); setAutoplayHint(false);
             lastReport = { pos: p, at: performance.now() };
             resolve({ pos: p, want });
           };
           this.stateCb = st => {
             if (st === YT.PlayerState.PLAYING && !seeked) {
               seeked = true;
+              clearTimeout(hintTimer);
+              clearTimeout(timer);
+              timer = setTimeout(() => { if (!done) { done = true; this.errCb = null; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
               const want = targetOffsetFor(item);
               if (want > 1) this.player.seekTo(want, true);
               lastSeekAt = performance.now();
-              setTimeout(verify, 80);
+              setTimeout(verify, 100);
             }
           };
           this.player.setVolume(0);
@@ -899,17 +958,24 @@
         });
         this.ready = loadScript("https://widget.mixcloud.com/media/js/widgetApi.js")
           .then(() => Mixcloud.PlayerWidget(frame))
-          .then(w => w.ready.then(() => {
-            this.widget = w;
-            this.isReady = true;
-            if (w.events.ended && this.endCb && !this.endBound) {
-              this.endBound = true;
-              w.events.ended.on(() => { try { w.pause(); } catch {} this.endCb(); });
-            }
-            return w;
-          }));
-        this.ready.catch(() => { this.ready = null; this.widget = null; this.isReady = false; this.loadedFeed = null; this.endBound = false; });
+          .then(w => Promise.race([
+            w.ready.then(() => {
+              this.widget = w;
+              this.isReady = true;
+              if (w.events.ended && this.endCb && !this.endBound) {
+                this.endBound = true;
+                w.events.ended.on(() => { try { w.pause(); } catch {} this.endCb(); });
+              }
+              return w;
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("mixcloud init timeout")), INIT_TIMEOUT_MS))
+          ]));
+        this.ready.catch(() => { this.reset(); });
         return this.ready;
+      },
+      reset() {
+        this.ready = null; this.widget = null; this.isReady = false; this.loadedFeed = null; this.endBound = false;
+        slots.mixcloud.innerHTML = "";
       },
       load(item, offset, token) {
         this.gain = itemGain(item);
@@ -917,7 +983,7 @@
           const w = this.widget;
           if (!w || !this.isReady) return reject(new Error("mixcloud unavailable"));
           let done = false, tries = 0, prevPos = null, lastSeekAt = performance.now();
-          const timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, HOLD_STATIC_MAX_MS + 1000);
+          let timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
           const verify = async () => {
             if (done) return;
             if (token !== loadToken) { done = true; clearTimeout(timer); resolve(false); return; }
@@ -937,12 +1003,15 @@
                 setAutoplayHint(true);
                 statusEl.textContent = "Browser paused Mixcloud — tap Play in the player below to start.";
                 if (tries < 2) { tries++; await w.play(); setTimeout(verify, 800); return; }
-                done = true; clearTimeout(timer); reject(new Error("mixcloud paused")); return;
+                // Wait for user tap in the Mixcloud embed instead of falsely skipping with SECTOR NOT FOUND
+                clearTimeout(timer);
+                fadeOutStatic(0.25);
+                setTimeout(verify, 1000); return;
               }
               if (Math.abs(p - want) > 6 && tries < 3) {
                 prevPos = null;
-                if (performance.now() - lastSeekAt > 650) { tries++; lastSeekAt = performance.now(); await w.seek(want); }
-                setTimeout(verify, 100); return;
+                if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); await w.seek(want); }
+                setTimeout(verify, 150); return;
               }
               if (prevPos == null || p <= prevPos + 0.02) {
                 if (prevPos == null || p < prevPos) prevPos = p;
@@ -1041,7 +1110,7 @@
     const key = item.platform + (withIframe ? ":frame" : ":script");
     if (prewarmed.has(key)) return;
     prewarmed.add(key);
-    if (withIframe) {
+    if (withIframe && !IS_MOBILE && item.platform !== "mixcloud") {
       adapters[item.platform].init(item).catch(() => {});
     } else {
       const url = item.platform === "soundcloud" ? "https://w.soundcloud.com/player/api.js"
@@ -1139,6 +1208,7 @@
   function playStation(i, opts) {
     const o = opts || {};
     const skip = o.skip || 0;
+    const retry = o.retry || 0;
     const token = ++loadToken;
     const s = STATIONS[i];
     if (s.offAir) { enterOffAirStation(i); return; }
@@ -1199,7 +1269,19 @@
       else finishPlay();
     }).catch(err => {
       if (token !== loadToken) return;
-      note("error", { station: i, item: idx, message: String(err && err.message || err) });
+      const msg = String(err && err.message || err);
+      note("error", { station: i, item: idx, retry, message: msg });
+      // Retry once with a fresh widget before declaring SECTOR NOT FOUND and skipping
+      if (retry < 1) {
+        if (adapters[item.platform].reset) adapters[item.platform].reset();
+        statusEl.textContent = "Retrying " + item.title + "...";
+        setTimeout(() => {
+          if (token === loadToken) {
+            playStation(i, { forcedItem: idx, forcedOffset: targetOffsetFor(item), keepStatic: true, retry: retry + 1 });
+          }
+        }, 900);
+        return;
+      }
       failures++;
       errorEl.hidden = false;
       errorEl.textContent = "SECTOR NOT FOUND: " + item.title + ". Skipping to the next mix.";
