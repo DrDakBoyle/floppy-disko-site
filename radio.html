@@ -36,7 +36,7 @@
 
   <h2 class="cmd"><span aria-hidden="true">A:\&gt;</span><b aria-hidden="true" style="font-weight:normal">radio</b></h2>
   <h1 class="title">Floppy Disko Radio</h1>
-  <p>Every station is always on air. Tune in and you land wherever the mix is right now, just like a real broadcast.</p>
+  <p id="rd-intro">Every station is always on air. Tune in and you land wherever the mix is right now, just like a real broadcast.</p>
 
   <main class="radio player" id="radio" data-state="off">
     <div class="window-title">RADIO.EXE</div>
@@ -57,6 +57,14 @@
         <span class="rd-start-note" id="rd-start-note">Tap to start the radio.</span>
       </button>
     </section>
+
+    <div class="rd-compact" id="rd-compact" hidden>
+      <div class="rd-compact-text">
+        <span class="rd-compact-station" id="rd-compact-station">88.1 FM &middot; FLOPPY FM</span>
+        <span class="rd-compact-title" id="rd-compact-title">Press POWER ON to tune in</span>
+      </div>
+      <button type="button" class="rd-compact-toggle" id="rd-player-toggle" aria-expanded="false" aria-controls="rd-screen rd-source">[+ SHOW PLAYER]</button>
+    </div>
 
     <div class="rd-screen" id="rd-screen">
       <div class="rd-freq-row">

@@ -126,3 +126,41 @@
   display: block; position: fixed; z-index: 20; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   width: min(320px, calc(100vw - 16px)); background: var(--screen); border: 2px solid var(--yellow);
 }
+
+/* FLOPPY-20: compact radio on phones. Class .is-compact is set by radio.js on touch devices or widths <= 700px. */
+.rd-compact[hidden] { display: none; }
+.radio.is-compact .rd-compact { display: flex; align-items: center; gap: 8px; border: 1px solid var(--purple); background: #050008; padding: 6px 1ch; margin: 0 0 12px; }
+.radio.is-compact .rd-compact[hidden] { display: none; }
+.rd-compact-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 20px; }
+.rd-compact-station { color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-compact-title { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio .rd-compact-toggle { flex: 0 0 auto; background: transparent; color: var(--yellow); border: 1px solid var(--purple); padding: 4px 1ch; font: inherit; cursor: pointer; white-space: nowrap; }
+.radio .rd-compact-toggle:hover, .radio .rd-compact-toggle:focus-visible { background: var(--yellow); color: var(--screen); }
+.radio.is-compact.is-collapsed .rd-screen { display: none; }
+.radio.is-compact .rd-top { margin-bottom: 10px; }
+.radio.is-compact .rd-dial-wrap { margin-top: 0; }
+.radio.is-compact .rd-start { margin-bottom: 12px; }
+
+/* Collapsed: keep every provider iframe rendered at a real, small size (never display:none / visibility:hidden). */
+.radio.is-compact.is-collapsed .rd-source { margin-top: 14px; }
+.radio.is-compact.is-collapsed .rd-frames { min-height: 0; }
+.radio.is-compact.is-collapsed .rd-frame.is-active { display: block; width: 200px; max-width: 100%; height: 113px; overflow: hidden; }
+.radio.is-compact.is-collapsed .rd-frame.is-active iframe { width: 200px; max-width: none; height: 113px; }
+.radio.is-compact.is-collapsed .rd-frame-idle { padding: 8px 1ch; }
+.radio.is-compact.is-collapsed .rd-credit { font-size: 13px; }
+
+/* Mobile snow is drawn on a canvas (no per-frame text rebuild). */
+.rd-snow canvas.rd-snow-canvas { display: block; width: 100%; height: 100%; }
+
+/* Blocked SoundCloud/Mixcloud: bigger play square so the tap target is obvious. */
+.radio.is-compact .rd-start.is-blocked .rd-start-hole { flex-basis: 112px; width: 112px; height: 112px; }
+.radio.is-compact .rd-compact.is-blocked { border-color: var(--yellow); }
+.radio.is-compact .rd-compact.is-blocked .rd-compact-station { color: var(--yellow); }
+/* Keep the persistent SoundCloud / Mixcloud iframes rendered while another provider is active. */
+.radio.is-compact .rd-frame-sc:not(.is-active):not(.rd-direct):not(.rd-mix-loading),
+.radio.is-compact .rd-frame-mc:not(.is-active):not(.rd-direct):not(.rd-mix-loading) {
+  display: block; position: absolute; left: 0; top: 0; width: 200px; height: 113px; overflow: hidden;
+  opacity: 0.01; pointer-events: none; z-index: -1;
+}
+.radio.is-compact .rd-frame-sc:not(.is-active):not(.rd-direct) iframe,
+.radio.is-compact .rd-frame-mc:not(.is-active):not(.rd-direct):not(.rd-mix-loading) iframe { width: 200px; max-width: none; height: 113px; }

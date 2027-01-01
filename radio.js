@@ -132,6 +132,13 @@
      ?t=-90    -> 90 s behind
      ?t=2026-12-31T23:59:00-06:00 -> pretend "now" is that instant (keeps running) */
   const params = new URLSearchParams(location.search);
+  // FLOPPY-20: phones = touch devices or narrow windows (<= 700px). Desktop stays unchanged.
+  const NARROW_MQ = matchMedia("(max-width: 700px)");
+  const IS_PHONE = IS_TOUCH || IS_MOBILE || NARROW_MQ.matches;
+  const PREFER_YT = params.get("prefer") === "yt";
+  // Start-at-0 on phones (Carlos, Dec 31): tuning plays the station's current mix from 0:00.
+  // ?live=1 forces the mid-mix "always on air" behavior on phones; ?start0=1 forces start-at-0 on desktop.
+  const START_AT_ZERO = params.get("live") === "1" ? false : params.get("start0") === "1" ? true : IS_PHONE;
 
   // Preview override for this page visit only: ?onair=synchrolyst or ?onair=all.
   // The station definitions above remain off air by default; nothing is stored.
@@ -215,6 +222,12 @@
       persistMemory();
     }
     return livePosition(stIdx, t);
+  }
+
+  // On phones in start-at-0 mode, a fresh tune begins at 0:00; only a recent station memory resumes mid-mix.
+  function phoneOffset(rp) {
+    if (!rp) return 0;
+    return START_AT_ZERO && rp.source !== "memory" ? 0 : rp.offset;
   }
 
   function nextOnAirStation(fromIdx, dir) {
@@ -598,7 +611,32 @@
     probe.remove();
     return snowCw;
   }
+  // FLOPPY-20: on phones draw snow on a canvas at a low frame rate instead of rebuilding the <pre> text.
+  let snowCanvas = null, snowOn = false;
+  const SNOW_COLORS = ["#050008", "#3a3326", "#6f6550", "#a89a78", "#d8ccaa", "#f2e8c8", "#b9a6e0"];
+  function snowCanvasFrame() {
+    if (!snowCanvas) {
+      snowCanvas = document.createElement("canvas");
+      snowCanvas.className = "rd-snow-canvas";
+      snowEl.textContent = "";
+      snowEl.append(snowCanvas);
+    }
+    const w = Math.max(1, snowEl.clientWidth), h = Math.max(1, snowEl.clientHeight);
+    const cw = 7, ch = 7; // chunky DOS pixels
+    const cols = Math.ceil(w / cw), rows = Math.ceil(h / ch);
+    if (snowCanvas.width !== cols || snowCanvas.height !== rows) { snowCanvas.width = cols; snowCanvas.height = rows; }
+    const ctx = snowCanvas.getContext("2d");
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = SNOW_COLORS[Math.floor(Math.random() * SNOW_COLORS.length)];
+      ctx.fillRect(c, r, 1, 1);
+    }
+  }
+  function snowPaused() {
+    // Collapsed panel hides the screen, hidden tabs and reduced motion don't need animation.
+    return document.hidden || reduceMotion.matches || (radio.classList.contains("is-compact") && radio.classList.contains("is-collapsed"));
+  }
   function snowFrame() {
+    if (IS_PHONE) { snowCanvasFrame(); return; }
     const cwNow = snowCharWidth();
     const cols = Math.max(1, Math.ceil(snowEl.clientWidth / cwNow));
     const rows = Math.ceil(snowEl.clientHeight / 14);
@@ -606,12 +644,22 @@
     for (let r = 0; r < rows; r++) { let line = ""; for (let c = 0; c < cols; c++) line += SNOW[Math.floor(Math.random() * SNOW.length)]; out += line + "\n"; }
     snowEl.textContent = out;
   }
-  function snowStart() {
-    snowEl.hidden = false; snowFrame();
-    if (reduceMotion.matches) return;
-    snowTimer = setInterval(snowFrame, 80);
+  function snowRun() {
+    clearInterval(snowTimer); snowTimer = 0;
+    if (!snowOn || snowPaused()) return;
+    snowTimer = setInterval(snowFrame, IS_PHONE ? 250 : 80); // ~4 fps on phones
   }
-  function snowStop() { clearInterval(snowTimer); snowTimer = 0; snowEl.hidden = true; }
+  function snowStart() {
+    snowOn = true;
+    snowEl.hidden = false; snowFrame();
+    snowRun();
+  }
+  function snowStop() { snowOn = false; clearInterval(snowTimer); snowTimer = 0; snowEl.hidden = true; }
+  document.addEventListener("visibilitychange", () => {
+    if (!snowOn) return;
+    if (document.hidden) { clearInterval(snowTimer); snowTimer = 0; }
+    else { snowFrame(); snowRun(); }
+  });
 
   /* ---------- Players ---------- */
   const scripts = {};
@@ -624,7 +672,13 @@
     });
     return scripts[src];
   }
+  // FLOPPY-20: on phones keep ONE persistent SoundCloud (and Mixcloud) iframe for the session.
+  // iOS tends to keep a media element unlocked once a real tap happened inside that frame, so mixes
+  // are switched with widget.load() in the same iframe instead of creating a new one.
+  const KEEP_FRAMES = IS_PHONE;
   function makeFrame(slot, src, attrs) {
+    const existing = KEEP_FRAMES ? slot.querySelector("iframe") : null;
+    if (existing) return existing;
     slot.innerHTML = "";
     const f = document.createElement("iframe");
     f.src = src; f.setAttribute("frameborder", "no"); f.setAttribute("scrolling", "no");
@@ -675,7 +729,15 @@
     soundcloud: {
       widget: null, frame: null, ready: null, isReady: false, loadedUrl: null, binds: [], gain: 1,
       reset() {
-        this.ready = null; this.widget = null; this.frame = null; this.isReady = false; this.loadedUrl = null;
+        if (KEEP_FRAMES && this.frame && this.frame.isConnected && this.widget && this.isReady && window.SC) {
+          // Keep the unlocked iframe and its widget; the next load() switches tracks with widget.load().
+          this.loadedUrl = null;
+          note("sc-keep-frame");
+          return;
+        }
+        this.ready = null; this.widget = null; this.isReady = false; this.loadedUrl = null;
+        if (KEEP_FRAMES && this.frame && this.frame.isConnected) { note("sc-keep-frame-not-ready"); return; }
+        this.frame = null;
         slots.soundcloud.innerHTML = "";
       },
       init(initialItem) {
@@ -730,12 +792,27 @@
             if (this.widget === w) this.listenForDirectPlay();
             clearTimeout(timer); clearTimeout(hintTimer);
           };
-          timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
+          const onTimeout = () => {
+            if (settled) return;
+            if (IS_PHONE && !playing && token === loadToken) {
+              // Never silently time out on phones: keep waiting and show the tap target.
+              note("sc-timeout-wait-tap");
+              fadeOutStatic(0.25);
+              snowStop();
+              setAutoplayHint(true);
+              statusEl.textContent = "SoundCloud needs a tap — tap the big SoundCloud play button to start.";
+              timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
+              return;
+            }
+            settled = true; cleanup(); reject(new Error("timeout"));
+          };
+          timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
           const verify = () => w.getPosition(p => {
             if (settled) return;
             if (token !== loadToken) { settled = true; cleanup(); resolve(false); return; }
             const want = targetOffsetFor(item) * 1000;
-            if (Math.abs(p - want) > 6000 && tries < 3) {
+            const noReseek = !!(current && current.startAtZero);
+            if (!noReseek && Math.abs(p - want) > 6000 && tries < 3) {
               prevPos = null;
               if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); w.seekTo(Math.round(want)); }
               setTimeout(verify, 150); return;
@@ -765,11 +842,11 @@
             clearTimeout(hintTimer);
             // Restart load timer once playback actually begins so seeking/buffering has a clean window
             clearTimeout(timer);
-            timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
+            timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
             if (!seekSent) {
               seekSent = true;
               const targetMs = Math.round(targetOffsetFor(item) * 1000);
-              if (targetMs > 1000) w.seekTo(targetMs);
+              if (targetMs > 1000 && !(current && current.startAtZero)) w.seekTo(targetMs);
               lastSeekAt = performance.now();
               setTimeout(verify, 100);
             }
@@ -857,7 +934,7 @@
           const make = () => {
             const small = IS_MOBILE || matchMedia("(max-width: 560px)").matches;
             const rp0 = state === "off" && !STATIONS[station].offAir ? resolveStationPosition(station) : null;
-            const startAt = rp0 && STATIONS[station].items[rp0.item].id === firstId ? Math.max(0, Math.floor(rp0.offset)) : 0;
+            const startAt = rp0 && STATIONS[station].items[rp0.item].id === firstId ? Math.max(0, Math.floor(phoneOffset(rp0))) : 0;
             this.player = new YT.Player(holder, {
               width: small ? 200 : 320, height: small ? 113 : 200, videoId: firstId,
               playerVars: Object.assign({ playsinline: 1, rel: 0, autoplay: 1, mute: 1, origin: location.origin }, startAt > 1 ? { start: startAt } : {}),
@@ -920,7 +997,8 @@
         this.player.setVolume(0);
         showSlot("youtube");
         sourceName.textContent = "YouTube · " + item.by;
-        if (Math.abs(this.player.getCurrentTime() - rp.offset) > 3) this.player.seekTo(Math.max(0, rp.offset), true);
+        const pbOffset = phoneOffset(rp);
+        if (Math.abs(this.player.getCurrentTime() - pbOffset) > 3) this.player.seekTo(Math.max(0, pbOffset), true);
         this.player.playVideo();
         this.prebuffering = true;
         note("yt-prebuffer", { id: item.id });
@@ -947,7 +1025,21 @@
         this.expectedItem = item;
         return this.init(item).then(() => new Promise((resolve, reject) => {
           let tries = 0, done = false, seeked = false, prevPos = null, lastSeekAt = performance.now();
-          let timer = setTimeout(() => { if (!done) { done = true; clearTimeout(hintTimer); this.errCb = null; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
+          const onTimeout = () => {
+            if (done) return;
+            const st = this.player && this.player.getPlayerState ? this.player.getPlayerState() : -1;
+            if (IS_PHONE && !seeked && token === loadToken && st !== YT.PlayerState.PLAYING) {
+              note("yt-timeout-wait-tap");
+              fadeOutStatic(0.25);
+              snowStop();
+              setAutoplayHint(true);
+              statusEl.textContent = "YouTube needs a tap — tap PLAY in the TAP TO PLAY panel to start.";
+              timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
+              return;
+            }
+            done = true; clearTimeout(hintTimer); this.errCb = null; reject(new Error("timeout"));
+          };
+          let timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
           const hintTimer = setTimeout(() => {
             if (!done && !seeked && token === loadToken && this.player && this.player.getPlayerState) {
               const st = this.player.getPlayerState();
@@ -974,7 +1066,7 @@
               resolve(false); return;
             }
             const p = this.player.getCurrentTime(), want = targetOffsetFor(item);
-            if (Math.abs(p - want) > 6 && tries < 3) {
+            if (!(current && current.startAtZero) && Math.abs(p - want) > 6 && tries < 3) {
               prevPos = null;
               if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); this.player.seekTo(want, true); }
               setTimeout(verify, 150); return;
@@ -998,7 +1090,7 @@
               clearTimeout(timer);
               timer = setTimeout(() => { if (!done) { done = true; this.errCb = null; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
               const want = targetOffsetFor(item);
-              if (want > 1) this.player.seekTo(want, true);
+              if (want > 1 && !(current && current.startAtZero)) this.player.seekTo(want, true);
               lastSeekAt = performance.now();
               setTimeout(verify, 100);
             }
@@ -1073,7 +1165,14 @@
         return this.ready;
       },
       reset() {
+        const f = slots.mixcloud.querySelector("iframe");
+        if (KEEP_FRAMES && f && this.widget && this.isReady) {
+          this.loadedFeed = null;
+          note("mc-keep-frame");
+          return;
+        }
         this.ready = null; this.widget = null; this.isReady = false; this.loadedFeed = null; this.endBound = false;
+        if (KEEP_FRAMES && f) { note("mc-keep-frame-not-ready"); return; }
         slots.mixcloud.innerHTML = "";
       },
       load(item, offset, token) {
@@ -1082,7 +1181,20 @@
           const w = this.widget;
           if (!w || !this.isReady) return reject(new Error("mixcloud unavailable"));
           let done = false, tries = 0, prevPos = null, lastSeekAt = performance.now();
-          let timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, LOAD_TIMEOUT_MS);
+          const onTimeout = () => {
+            if (done) return;
+            if (IS_PHONE && token === loadToken) {
+              note("mc-timeout-wait-tap");
+              fadeOutStatic(0.25);
+              snowStop();
+              setAutoplayHint(true);
+              statusEl.textContent = "Mixcloud needs a tap — tap the Mixcloud play button to start.";
+              timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
+              return;
+            }
+            done = true; reject(new Error("timeout"));
+          };
+          let timer = setTimeout(onTimeout, LOAD_TIMEOUT_MS);
           const verify = async () => {
             if (done) return;
             if (token !== loadToken) { done = true; clearTimeout(timer); resolve(false); return; }
@@ -1107,7 +1219,7 @@
                 fadeOutStatic(0.25);
                 setTimeout(verify, 1000); return;
               }
-              if (Math.abs(p - want) > 6 && tries < 3) {
+              if (!(current && current.startAtZero) && Math.abs(p - want) > 6 && tries < 3) {
                 prevPos = null;
                 if (performance.now() - lastSeekAt > 1500) { tries++; lastSeekAt = performance.now(); await w.seek(want); }
                 setTimeout(verify, 150); return;
@@ -1159,7 +1271,7 @@
               await started;
               await new Promise(r => setTimeout(r, 250));
               const want = targetOffsetFor(item);
-              if (want > 1) await w.seek(want);
+              if (want > 1 && !(current && current.startAtZero)) await w.seek(want);
               silence();
               lastSeekAt = performance.now();
               setTimeout(verify, 100);
@@ -1193,6 +1305,7 @@
 
   // Target offset for the currently loading item (accounts for memory, skips, or live clock).
   function targetOffsetFor(item) {
+    if (current && current.startAtZero) return 0;
     if (current && current.forcedOffset != null) {
       const elapsed = (now() - current.startedAt) / 1000;
       return Math.min(item.duration - 1, Math.max(0, current.forcedOffset + elapsed));
@@ -1343,13 +1456,29 @@
       offset = skip ? 0 : rp.offset;
       forcedOffset = skip ? 0 : null;
       source = skip ? "skip" : rp.source;
+      if (START_AT_ZERO && !skip) {
+        if (rp.source === "memory") {
+          // Returning within 10 min: resume where the listener left off (advances with the time away).
+          forcedOffset = offset;
+          source = "memory-resume";
+        } else {
+          offset = 0;
+          forcedOffset = 0;
+          source = "start0";
+        }
+      }
+      if (PREFER_YT && IS_PHONE && s.items[idx].platform !== "youtube") {
+        const y = s.items.findIndex(it => it.platform === "youtube");
+        if (y >= 0) { idx = y; offset = 0; forcedOffset = 0; source = "prefer-yt"; }
+      }
     }
 
     const item = s.items[idx];
 
     cancelBlend();
     setState("loading");
-    current = { station: i, item: idx, platform: item.platform, targetOffset: offset, forcedOffset, startedAt: now(), source };
+    current = { station: i, item: idx, platform: item.platform, targetOffset: offset, forcedOffset, startedAt: now(), source,
+      startAtZero: START_AT_ZERO && forcedOffset === 0 && offset === 0 };
     lastReport = { pos: offset, at: 0 };
     showStation(i, idx);
     statusEl.textContent = "Loading " + item.title + "...";
@@ -1677,8 +1806,9 @@
       syncStartUI();
       if (!s.offAir) {
         const rp = resolveStationPosition(station), item = s.items[rp.item];
-        elapsedEl.textContent = fmt(rp.offset); remainEl.textContent = "-" + fmt(item.duration - rp.offset);
-        barEl.style.width = (rp.offset / item.duration * 100).toFixed(1) + "%";
+        const idleOff = phoneOffset(rp);
+        elapsedEl.textContent = fmt(idleOff); remainEl.textContent = "-" + fmt(item.duration - idleOff);
+        barEl.style.width = (idleOff / item.duration * 100).toFixed(1) + "%";
       }
     }
   }
@@ -1822,7 +1952,7 @@
       ready = Promise.resolve();
       if (prebuffer) {
         a.player.mute();
-        a.player.loadVideoById({ videoId: item.id, startSeconds: Math.max(0, Math.floor(rp.offset)) });
+        a.player.loadVideoById({ videoId: item.id, startSeconds: Math.max(0, Math.floor(phoneOffset(rp))) });
         a.prebuffer();
       } else if (a.player.cueVideoById) a.player.cueVideoById(item.id);
     }
@@ -1856,6 +1986,8 @@
     syncMixLoading();
     startPanel.hidden = !visible;
     radio.classList.toggle("has-start", visible);
+    startPanel.classList.toggle("is-blocked", blocked);
+    if (compactEl) updateCompactText();
     if (!visible) { restoreDirect(); return; }
 
     const s = STATIONS[station];
@@ -1968,6 +2100,52 @@
     }
   }, true));
 
+  /* ---------- FLOPPY-20: compact strip on phones ---------- */
+  const compactEl = $("#rd-compact"), compactStation = $("#rd-compact-station"), compactTitle = $("#rd-compact-title");
+  const playerToggle = $("#rd-player-toggle"), introEl = $("#rd-intro");
+  const PLAYER_OPEN_KEY = "fd_radio_show_player_v1";
+  let playerOpen = false;
+  try { playerOpen = localStorage.getItem(PLAYER_OPEN_KEY) === "1"; } catch (e) {}
+  function compactActive() { return IS_TOUCH || IS_MOBILE || NARROW_MQ.matches || window.innerWidth <= 700; }
+  function updateCompactText() {
+    if (!compactStation) return;
+    const blocked = !!startUI.blocked && state !== "off" && state !== "playing" && !!current;
+    const freq = freqEl.textContent, name = stationEl.textContent;
+    compactStation.textContent = blocked ? "TAP THE PLAY BUTTON TO START" : freq + " FM · " + name;
+    compactTitle.textContent = titleEl.textContent;
+    compactEl.classList.toggle("is-blocked", blocked);
+  }
+  function applyCompact() {
+    if (!compactEl) return;
+    const on = compactActive();
+    radio.classList.toggle("is-compact", on);
+    compactEl.hidden = !on;
+    const collapsed = on && !playerOpen;
+    radio.classList.toggle("is-collapsed", collapsed);
+    if (playerToggle) {
+      playerToggle.textContent = playerOpen ? "[- HIDE PLAYER]" : "[+ SHOW PLAYER]";
+      playerToggle.setAttribute("aria-expanded", playerOpen ? "true" : "false");
+    }
+    updateCompactText();
+    if (snowOn) { if (!snowPaused()) snowFrame(); snowRun(); }
+    if (startUI.ready) syncStartUI();
+  }
+  if (playerToggle) playerToggle.addEventListener("click", () => {
+    playerOpen = !playerOpen;
+    try { localStorage.setItem(PLAYER_OPEN_KEY, playerOpen ? "1" : "0"); } catch (e) {}
+    applyCompact();
+  });
+  if (introEl && START_AT_ZERO) {
+    introEl.textContent = "Pick a station and its current mix starts from the beginning. Come back to a station within 10 minutes and it picks up where you left off.";
+  }
+  // Keep the strip in sync with the readout without polling.
+  if (compactEl && window.MutationObserver) {
+    const mo = new MutationObserver(updateCompactText);
+    [freqEl, stationEl, titleEl].forEach(el => mo.observe(el, { childList: true, characterData: true, subtree: true }));
+  }
+  const onNarrow = () => applyCompact();
+  if (NARROW_MQ.addEventListener) NARROW_MQ.addEventListener("change", onNarrow); else window.addEventListener("resize", onNarrow);
+
   /* ---------- Init ---------- */
   setState("off");
   if (params.get("station")) {
@@ -1993,6 +2171,7 @@
     }
   });
   syncStartUI();
+  applyCompact();
   // Warm current station player + adjacent scripts shortly after load (silent, zero audio).
   setTimeout(() => { startUI.started = true; prewarmCurrentAndAdjacent(); }, 150);
 
