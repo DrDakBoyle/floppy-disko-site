@@ -279,7 +279,7 @@
       } else if (c === "DIR") {
         out.append(el("div", "dir-head", "Volume in drive A is FLOPPY DISKO"),
           el("ul", "dos-links dos-directory", [
-            ["ABOUT.TXT", "about"], ["SOUND.EXE", "sound"], ["RADIO.EXE", "radio"], ["ARTISTS <DIR>", "artists"],
+            ["ABOUT.TXT", "about"], ["SOUND.EXE", "sound"], ["ARTISTS <DIR>", "artists"],
             ["BOOKING.BAT", "booking"], ["SHOP.COM", "shop"]
           ].map(([name, k]) => el("li", "", link(name, dest(k))))),
           el("div", "dir-foot", "6 item(s)    1,457,664 bytes free"));
