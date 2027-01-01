@@ -21,66 +21,69 @@
   /* ---------- Stations ---------- */
   // Durations are seconds, read from SoundCloud / YouTube / Mixcloud metadata on Dec 31, 2026.
   // Every URL is a single track/video/cloudcast (no playlists, sets or user feeds).
-  const sc = (url, title, artist, duration, by) => ({ platform: "soundcloud", url, title, artist, duration, by: by || artist });
-  const yt = (id, title, artist, duration, by) => ({ platform: "youtube", id, url: "https://www.youtube.com/watch?v=" + id, title, artist, duration, by: by || "Floppy Disko" });
-  const mc = (feed, title, artist, duration) => ({ platform: "mixcloud", feed, url: "https://www.mixcloud.com" + feed, title, artist, duration, by: artist });
+  // Trailing number on each item = gain (0-1, linear amplitude): per-mix volume trim so mixes play at
+  // about the same loudness. Measured Dec 31, 2026 (integrated LUFS, full mixes); target -16 LUFS.
+  // Embeds can only turn down, so mixes quieter than -16 LUFS play at full volume (gain 1).
+  const sc = (url, title, artist, duration, by, gain) => { if (typeof by === "number") { gain = by; by = null; } return { platform: "soundcloud", url, title, artist, duration, by: by || artist, gain: gain == null ? 1 : gain }; };
+  const yt = (id, title, artist, duration, by, gain) => { if (typeof by === "number") { gain = by; by = null; } return { platform: "youtube", id, url: "https://www.youtube.com/watch?v=" + id, title, artist, duration, by: by || "Floppy Disko", gain: gain == null ? 1 : gain }; };
+  const mc = (feed, title, artist, duration, gain) => ({ platform: "mixcloud", feed, url: "https://www.mixcloud.com" + feed, title, artist, duration, by: artist, gain: gain == null ? 1 : gain });
   const FD = "https://soundcloud.com/floppy_disko/";
 
   const STATIONS = [
     { freq: 88.1, name: "FLOPPY FM", tag: "All Floppy Disko", offset: 0, items: [
-      sc(FD + "floppy-family-mix-1-groovy-disko-house", "Floppy Family Mix #1 - Groovy & Disco House", "Floppy Disko", 7228),
-      sc(FD + "floppy-disko-studio-mix", "Floppy Disko - Studio Mix - Episode #2", "Floppy Disko", 5459),
-      yt("eGpmJFs29zI", "Floppy Disko at Ice House Radio", "Floppy Disko", 7110),
-      sc(FD + "floppy-disko-jazz-house-mix", "Floppy Disko - Jazz House Mix", "Floppy Disko", 3755),
-      sc(FD + "floppy-disko-home-sessions-may", "Floppy Disko Studio Mix - May 2026", "Floppy Disko", 3796),
-      sc(FD + "floppy-disko-studio-mix-nov", "Floppy Disko Studio Mix - Nov 2026", "Floppy Disko", 4257),
-      sc(FD + "floppy-disko-mix-invites-pelon", "Floppy Disko Mix Invites - Pelon (Disco de Brasil Set)", "Pelon", 1971),
-      sc(FD + "floppy-family-mix-4-pedro-mcknight", "Floppy Family Mix #4 - Pedro McKnight", "Pedro McKnight", 3409),
-      sc(FD + "floppy-family-mix-2", "Floppy Family Mix #3 - Evrgrn", "Evrgrn", 3673),
-      yt("3hfAZaQnkHw", "Funky Fred", "Floppy Disko", 3347)
+      sc(FD + "floppy-family-mix-1-groovy-disko-house", "Floppy Family Mix #1 - Groovy & Disco House", "Floppy Disko", 7228, 1.000),
+      sc(FD + "floppy-disko-studio-mix", "Floppy Disko - Studio Mix - Episode #2", "Floppy Disko", 5459, 1.000),
+      yt("eGpmJFs29zI", "Floppy Disko at Ice House Radio", "Floppy Disko", 7110, 0.944),
+      sc(FD + "floppy-disko-jazz-house-mix", "Floppy Disko - Jazz House Mix", "Floppy Disko", 3755, 1.000),
+      sc(FD + "floppy-disko-home-sessions-may", "Floppy Disko Studio Mix - May 2026", "Floppy Disko", 3796, 0.912),
+      sc(FD + "floppy-disko-studio-mix-nov", "Floppy Disko Studio Mix - Nov 2026", "Floppy Disko", 4257, 1.000),
+      sc(FD + "floppy-disko-mix-invites-pelon", "Floppy Disko Mix Invites - Pelon (Disco de Brasil Set)", "Pelon", 1971, 0.367),
+      sc(FD + "floppy-family-mix-4-pedro-mcknight", "Floppy Family Mix #4 - Pedro McKnight", "Pedro McKnight", 3409, 0.484),
+      sc(FD + "floppy-family-mix-2", "Floppy Family Mix #3 - Evrgrn", "Evrgrn", 3673, 0.427),
+      yt("3hfAZaQnkHw", "Funky Fred", "Floppy Disko", 3347, 0.684)
     ] },
     { freq: 91.7, name: "DR. DAK", tag: "Dr. Dak", offset: 1234, items: [
-      sc(FD + "floppy-studio-mix-dak-episode", "Dr. Dak - Studio Mix Nov '26 - Ep 3", "Dr. Dak", 3921),
-      sc(FD + "dr-dak-studio-mix-nov-26", "Dr. Dak - Studio Mix Nov '26 - Ep 2", "Dr. Dak", 4221),
-      sc(FD + "dak-studio-mix-neo-soul", "Dak Studio Mix - Neo Soul", "Dr. Dak", 3573),
-      sc(FD + "dr-dak-deep-house-piano-house-mix-mixing-floppy-disko-hq-ep-1", "Dr. Dak - Deep House & Piano House Mix, Floppy HQ Ep. 1", "Dr. Dak", 3840),
-      sc(FD + "floppy-hq-episode-2", "Dr. Dak - Electronic, House & Disco Mix, Floppy HQ Ep. 2", "Dr. Dak", 3718),
-      sc(FD + "dr-dak-2025-selectinos", "Dr. Dak - 2025 Recap", "Dr. Dak", 4098),
-      sc(FD + "dr-dak-floppy-x-art-island", "Dr. Dak - Floppy x Art Island @ Skycandy", "Dr. Dak", 3744)
+      // OFF-AIR until re-upload (loudness/one-sided, Dec 31): sc(FD + "floppy-studio-mix-dak-episode", "Dr. Dak - Studio Mix Nov '26 - Ep 3", "Dr. Dak", 3921, 1.000)
+      sc(FD + "dr-dak-studio-mix-nov-26", "Dr. Dak - Studio Mix Nov '26 - Ep 2", "Dr. Dak", 4221, 1.000),
+      // OFF-AIR until re-upload (loudness/one-sided, Dec 31): sc(FD + "dak-studio-mix-neo-soul", "Dak Studio Mix - Neo Soul", "Dr. Dak", 3573, 1.000)
+      sc(FD + "dr-dak-deep-house-piano-house-mix-mixing-floppy-disko-hq-ep-1", "Dr. Dak - Deep House & Piano House Mix, Floppy HQ Ep. 1", "Dr. Dak", 3840, 1.000),
+      // OFF-AIR until re-upload (loudness/one-sided, Dec 31): sc(FD + "floppy-hq-episode-2", "Dr. Dak - Electronic, House & Disco Mix, Floppy HQ Ep. 2", "Dr. Dak", 3718, 1.000)
+      // OFF-AIR until re-upload (loudness/one-sided, Dec 31): sc(FD + "dr-dak-2025-selectinos", "Dr. Dak - 2025 Recap", "Dr. Dak", 4098, 1.000)
+      sc(FD + "dr-dak-floppy-x-art-island", "Dr. Dak - Floppy x Art Island @ Skycandy", "Dr. Dak", 3744, 0.733)
     ] },
     { freq: 94.5, name: "AITCHDUB", tag: "Aitchdub", offset: 2718, items: [
-      sc("https://soundcloud.com/aitchdub/aitchdub-bday-mix-8-20-26", "Aitchdub Bday Mix 8.20.26", "Aitchdub", 3894, "aitchdub"),
-      sc("https://soundcloud.com/aitchdub/aitchdub-house-set-8-28-26", "Aitchdub House Set 8.28.26", "Aitchdub", 3804, "aitchdub"),
-      sc(FD + "aitchdub-floppy-disko-sxsw", "Aitchdub - Floppy Disko SXSW Showcase, Neon Grotto", "Aitchdub", 4933),
-      sc(FD + "fete-de-la-musqiue-2026-austin", "Fête de la Musique 2026 - Aitchdub and Dr. Dak", "Aitchdub & Dr. Dak", 6930)
+      sc("https://soundcloud.com/aitchdub/aitchdub-bday-mix-8-20-26", "Aitchdub Bday Mix 8.20.26", "Aitchdub", 3894, "aitchdub", 0.776),
+      sc("https://soundcloud.com/aitchdub/aitchdub-house-set-8-28-26", "Aitchdub House Set 8.28.26", "Aitchdub", 3804, "aitchdub", 1.000),
+      sc(FD + "aitchdub-floppy-disko-sxsw", "Aitchdub - Floppy Disko SXSW Showcase, Neon Grotto", "Aitchdub", 4933, 0.596),
+      sc(FD + "fete-de-la-musqiue-2026-austin", "Fête de la Musique 2026 - Aitchdub and Dr. Dak", "Aitchdub & Dr. Dak", 6930, 1.000)
     ] },
     { freq: 96.3, name: "HUBBBLE", tag: "Hubbble", offset: 3141, items: [
-      sc("https://soundcloud.com/hubbble/mix-hubbble-fue-en-un-jardin", "[MIX] Hubbble - fue en un jardín", "Hubbble", 4818, "Hubbble"),
-      sc("https://soundcloud.com/hubbble/mix-past-saturday-night", "[MIX] Past Saturday Night", "Hubbble", 4634, "Hubbble"),
-      sc(FD + "floppy-family-mix-2-hubbble", "Floppy Family Mix #2 - Hubbble", "Hubbble", 3629),
-      mc("/davidhuber9083/mix-everythings-alright-kind-of/", "[MIX] Everything's Alright, Kind of...", "Hubbble", 3822),
-      mc("/davidhuber9083/m-i-x-before-you-slip-into/", "Before You Slip Into... [Groovy House Mix]", "Hubbble", 3714),
-      sc(FD + "dr-dak-x-hubbble-live-vinyl-set-at-marlow-fall-2025", "Dr. Dak x Hubbble - Live Vinyl Set at Marlow", "Dr. Dak x Hubbble", 3877),
-      yt("NawqZ7Naxgc", "Live on 37th Street - Hubbble & Dr. Dak (Vinyl Mix)", "Hubbble & Dr. Dak", 3500)
+      sc("https://soundcloud.com/hubbble/mix-hubbble-fue-en-un-jardin", "[MIX] Hubbble - fue en un jardín", "Hubbble", 4818, "Hubbble", 0.596),
+      sc("https://soundcloud.com/hubbble/mix-past-saturday-night", "[MIX] Past Saturday Night", "Hubbble", 4634, "Hubbble", 0.708),
+      sc(FD + "floppy-family-mix-2-hubbble", "Floppy Family Mix #2 - Hubbble", "Hubbble", 3629, 0.708),
+      mc("/davidhuber9083/mix-everythings-alright-kind-of/", "[MIX] Everything's Alright, Kind of...", "Hubbble", 3822, 0.367),
+      mc("/davidhuber9083/m-i-x-before-you-slip-into/", "Before You Slip Into... [Groovy House Mix]", "Hubbble", 3714, 0.495),
+      sc(FD + "dr-dak-x-hubbble-live-vinyl-set-at-marlow-fall-2025", "Dr. Dak x Hubbble - Live Vinyl Set at Marlow", "Dr. Dak x Hubbble", 3877, 1.000),
+      yt("NawqZ7Naxgc", "Live on 37th Street - Hubbble & Dr. Dak (Vinyl Mix)", "Hubbble & Dr. Dak", 3500, 1.000)
     ] },
     { freq: 99.9, name: "LUMONICS", tag: "Lumonics", offset: 1618, items: [
-      sc(FD + "lumonics001", "Lumonics - Hypnotic Deep House Sessions @ Floppy Disko HQ", "Lumonics", 5281),
-      sc("https://soundcloud.com/ph7records/artist-mix-045-lumonics-ft", "PH7 Artist Mix 045 - Lumonics", "Lumonics", 4071, "PH7 Records"),
-      sc(FD + "floppy-disko-family-mix-5-lumonics", "Floppy Disko Family Mix #5 - Lumonics", "Lumonics", 5896),
-      yt("irrMF3DRgpg", "Deep Steep Series @ Snake Island", "Lumonics", 3601, "Lucid Harmonics")
+      sc(FD + "lumonics001", "Lumonics - Hypnotic Deep House Sessions @ Floppy Disko HQ", "Lumonics", 5281, 0.513),
+      sc("https://soundcloud.com/ph7records/artist-mix-045-lumonics-ft", "PH7 Artist Mix 045 - Lumonics", "Lumonics", 4071, "PH7 Records", 1.000),
+      sc(FD + "floppy-disko-family-mix-5-lumonics", "Floppy Disko Family Mix #5 - Lumonics", "Lumonics", 5896, 1.000),
+      yt("irrMF3DRgpg", "Deep Steep Series @ Snake Island", "Lumonics", 3601, "Lucid Harmonics", 0.543)
     ] },
     { freq: 101.9, name: "MMUNOZ", tag: "MMUNOZ", offset: 4242, items: [
-      sc("https://soundcloud.com/djmmunoz/01-boat-mix", "Disco Pa Pi", "MMUNOZ", 3656, "MMUNOZ"),
-      sc("https://soundcloud.com/djmmunoz/techno-papi", "TECHNO PAPI", "MMUNOZ", 2448, "MMUNOZ")
+      sc("https://soundcloud.com/djmmunoz/01-boat-mix", "Disco Pa Pi", "MMUNOZ", 3656, "MMUNOZ", 0.427),
+      sc("https://soundcloud.com/djmmunoz/techno-papi", "TECHNO PAPI", "MMUNOZ", 2448, "MMUNOZ", 0.398)
     ] },
     { freq: 104.5, name: "DAN TENDER", tag: "Dan Tender", offset: 5772, items: [
-      yt("2NyGMkwgYs8", "You and I DJ Mix", "Dan Tender", 3456, "Dan Tender"),
-      yt("vFtHWfySYbM", "Heal Me DJ Mix", "Dan Tender", 3078, "Dan Tender"),
-      yt("Rsc3nlGTHdw", "Time to Let Go DJ Mix", "Dan Tender", 3164, "Dan Tender"),
-      yt("15JSjct2rqI", "Dan Tender B2B Jaggy P", "Dan Tender B2B Jaggy P", 3930, "Dan Tender")
+      yt("2NyGMkwgYs8", "You and I DJ Mix", "Dan Tender", 3456, "Dan Tender", 0.610),
+      yt("vFtHWfySYbM", "Heal Me DJ Mix", "Dan Tender", 3078, "Dan Tender", 0.700),
+      yt("Rsc3nlGTHdw", "Time to Let Go DJ Mix", "Dan Tender", 3164, "Dan Tender", 0.653),
+      yt("15JSjct2rqI", "Dan Tender B2B Jaggy P", "Dan Tender B2B Jaggy P", 3930, "Dan Tender", 0.525)
     ] },
     { freq: 107.7, name: "SYNCHROLYST", tag: "Synchrolyst", offset: 8128, offAir: true, items: [
-      mc("/synchrolyst/ccon-debut/", "Cosmic Connection '22", "Synchrolyst", 3342)
+      mc("/synchrolyst/ccon-debut/", "Cosmic Connection '22", "Synchrolyst", 3342, 0.733)
     ] }
   ];
   STATIONS.forEach(s => { s.total = s.items.reduce((a, i) => a + i.duration, 0); });
@@ -516,6 +519,15 @@
     if (document.hidden) { stopStatic(); if (blend) completeBlend(); }
   });
 
+  /* ---------- Per-mix volume trims ----------
+     Each item's gain (0-1) scales every target volume sent to its player, including the blend ramp,
+     so louder mixes are turned down to the target loudness. Mute and loading silence stay at 0. */
+  const GAIN_FLOOR = 0.05;
+  function itemGain(item) {
+    const g = item && Number.isFinite(item.gain) ? item.gain : 1;
+    return Math.max(GAIN_FLOOR, Math.min(1, g));
+  }
+
   /* ---------- Blend: music rises from silence while static fades ---------- */
   let blend = null;
   function cancelBlend() {
@@ -626,7 +638,7 @@
   // Each adapter: load(item, offsetSec, token) -> resolves when playing at (about) the offset and advancing.
   const adapters = {
     soundcloud: {
-      widget: null, frame: null, ready: null, isReady: false, loadedUrl: null, binds: [],
+      widget: null, frame: null, ready: null, isReady: false, loadedUrl: null, binds: [], gain: 1,
       init(initialItem) {
         if (this.ready) return this.ready;
         const firstUrl = (initialItem && initialItem.url) || STATIONS[0].items[0].url;
@@ -650,6 +662,7 @@
       // Fast synchronous play inside user click when prewarmed with the exact mix!
       canSyncPlay(item) { return !!(this.isReady && this.widget && this.loadedUrl === item.url); },
       load(item, offset, token) {
+        this.gain = itemGain(item);
         const fast = this.canSyncPlay(item);
         const startPromise = fast ? Promise.resolve() : this.init(item);
         return startPromise.then(() => new Promise((resolve, reject) => {
@@ -742,10 +755,10 @@
         });
       },
       pause() { if (this.widget) this.widget.pause(); },
-      play() { if (this.widget) { this.widget.setVolume(muted ? 0 : (state === "loading" ? 0 : 100)); this.widget.play(); } },
-      setLevel(level) { if (!this.widget || !this.isReady || typeof this.widget.setVolume !== "function") return false; this.widget.setVolume(Math.round(level * 100)); return true; },
+      play() { if (this.widget) { this.widget.setVolume(muted ? 0 : (state === "loading" ? 0 : Math.round(100 * this.gain))); this.widget.play(); } },
+      setLevel(level) { if (!this.widget || !this.isReady || typeof this.widget.setVolume !== "function") return false; this.widget.setVolume(Math.round(level * 100 * this.gain)); return true; },
       seek(sec) { if (this.widget) this.widget.seekTo(Math.round(sec * 1000)); },
-      setMuted(m) { if (this.widget) this.widget.setVolume(m || state === "loading" ? 0 : 100); },
+      setMuted(m) { if (this.widget) this.widget.setVolume(m || state === "loading" ? 0 : Math.round(100 * this.gain)); },
       position(cb) { if (this.widget && this.isReady) this.widget.getPosition(p => cb(p / 1000)); else cb(null); },
       duration(cb) { if (this.widget && this.isReady) this.widget.getDuration(d => cb(d / 1000)); else cb(null); },
       _on(ev, cb) { this.binds.push([ev, cb]); if (this.widget && this.isReady && window.SC) this.widget.bind(SC.Widget.Events[ev], cb); },
@@ -754,7 +767,7 @@
       onPlay(cb) { this._on("PLAY", cb); }
     },
     youtube: {
-      player: null, ready: null, isReady: false, loadedId: null, endCb: null, stateCb: null, errCb: null, expectedItem: null,
+      player: null, ready: null, isReady: false, loadedId: null, endCb: null, stateCb: null, errCb: null, expectedItem: null, gain: 1,
       init(initialItem) {
         if (this.ready) return this.ready;
         const firstId = (initialItem && initialItem.id) || STATIONS[6].items[0].id;
@@ -801,6 +814,7 @@
         return this.ready;
       },
       load(item, offset, token) {
+        this.gain = itemGain(item);
         this.expectedItem = item;
         return this.init(item).then(() => new Promise((resolve, reject) => {
           let tries = 0, done = false, seeked = false, prevPos = null, lastSeekAt = performance.now();
@@ -863,17 +877,17 @@
         }
       },
       pause() { if (this.player && this.player.pauseVideo) this.player.pauseVideo(); },
-      play() { if (this.player && this.player.playVideo) { if (!muted) { this.player.unMute(); this.player.setVolume(100); } this.player.playVideo(); } },
+      play() { if (this.player && this.player.playVideo) { if (!muted) { this.player.unMute(); this.player.setVolume(Math.round(100 * this.gain)); } this.player.playVideo(); } },
       seek(sec) { if (this.player && this.player.seekTo) this.player.seekTo(sec, true); },
-      setMuted(m) { if (this.player) { if (m) this.player.mute(); else { this.player.unMute(); this.player.setVolume(state === "loading" ? 0 : 100); } } },
-      setLevel(level) { if (!this.player || !this.isReady || typeof this.player.setVolume !== "function") return false; this.player.setVolume(Math.round(level * 100)); return true; },
+      setMuted(m) { if (this.player) { if (m) this.player.mute(); else { this.player.unMute(); this.player.setVolume(state === "loading" ? 0 : Math.round(100 * this.gain)); } } },
+      setLevel(level) { if (!this.player || !this.isReady || typeof this.player.setVolume !== "function") return false; this.player.setVolume(Math.round(level * 100 * this.gain)); return true; },
       position(cb) { cb(this.player && this.player.getCurrentTime ? this.player.getCurrentTime() : null); },
       duration(cb) { cb(this.player && this.player.getDuration ? this.player.getDuration() : null); },
       onEnd(cb) { this.endCb = cb; },
       onPause(cb) {}, onPlay(cb) {}
     },
     mixcloud: {
-      widget: null, ready: null, isReady: false, loadedFeed: null, endCb: null, endBound: false,
+      widget: null, ready: null, isReady: false, loadedFeed: null, endCb: null, endBound: false, gain: 1,
       init(initialItem) {
         if (this.ready) return this.ready;
         const firstFeed = (initialItem && initialItem.feed) || "/davidhuber9083/mix-everythings-alright-kind-of/";
@@ -898,6 +912,7 @@
         return this.ready;
       },
       load(item, offset, token) {
+        this.gain = itemGain(item);
         return this.init(item).then(() => new Promise((resolve, reject) => {
           const w = this.widget;
           if (!w || !this.isReady) return reject(new Error("mixcloud unavailable"));
@@ -987,10 +1002,10 @@
         }, () => {});
       },
       pause() { if (this.widget && this.isReady && this.widget.pause) this.widget.pause(); },
-      play() { if (this.widget && this.isReady && this.widget.play) { if (!muted && this.widget.setVolume) this.widget.setVolume(1); this.widget.play(); } },
+      play() { if (this.widget && this.isReady && this.widget.play) { if (!muted && this.widget.setVolume) this.widget.setVolume(this.gain); this.widget.play(); } },
       seek(sec) { if (this.widget && this.isReady && this.widget.seek) this.widget.seek(sec); },
-      setMuted(m) { if (this.widget && this.isReady && this.widget.setVolume) Promise.resolve(this.widget.setVolume(m || state === "loading" ? 0 : 1)).catch(() => {}); },
-      setLevel(level) { if (!this.widget || !this.isReady || typeof this.widget.setVolume !== "function") return false; Promise.resolve(this.widget.setVolume(level)).catch(() => {}); return true; },
+      setMuted(m) { if (this.widget && this.isReady && this.widget.setVolume) Promise.resolve(this.widget.setVolume(m || state === "loading" ? 0 : this.gain)).catch(() => {}); },
+      setLevel(level) { if (!this.widget || !this.isReady || typeof this.widget.setVolume !== "function") return false; Promise.resolve(this.widget.setVolume(level * this.gain)).catch(() => {}); return true; },
       position(cb) { if (this.widget && this.isReady && this.widget.getPosition) this.widget.getPosition().then(cb, () => cb(null)); else cb(null); },
       duration(cb) { if (this.widget && this.isReady && this.widget.getDuration) this.widget.getDuration().then(cb, () => cb(null)); else cb(null); },
       onEnd(cb) {
