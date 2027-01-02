@@ -189,7 +189,7 @@
     on(line, "click", () => input.focus());
     const pages = { home: "", about: "about-us.html", sound: "sound.html", artists: "artists.html",
       booking: "booking.html", radio: "radio.html", shop: "https://floppydisko.bandcamp.com" };
-    const artists = "dr-dak hubbble aitchdub mmunoz synchrolyst dan-tender lumonics".split(" ");
+    const artists = "dr-dak hubbble aitchdub mmunoz synchrolyst dan-tender lumonics dro".split(" ");
     artists.forEach(a => pages[a.replace("-", "")] = "epk/" + a + "/");
     const dest = k => new URL(pages[k], base).href;
     const action = c => {
@@ -260,7 +260,7 @@
       if (c === "STOP") { stopDisco(); return; }
       if (c === "DISCO.EXE" || c === "DISCO") stopDisco();
       const out = el("div", "", el("div", "dos-echo", "A:" + B + ">" + c));
-      let key = c.replace(/^(TYPE|CD) /, "").replace(/\.(TXT|EXE|BAT|HTM)$/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      let key = c.replace(/^(TYPE|CD) /, "").replace(/\.(TXT|EXE|BAT|HTM)$/, "").toLowerCase().replace(/ø/g, "o").replace(/[^a-z0-9]/g, "");
       if (c === home || c === "CD /") key = "home";
       if (c === "HELP" || c === "?") {
         const commands = [
@@ -275,7 +275,7 @@
         out.append(el("ul", "dos-links dos-help", commands.map(([c, d]) =>
           el("li", "", [action(c), el("span", "", d)]))),
           el("div", "dos-help-label", "ARTISTS" + B),
-          list(artists.map(a => action(a.replace("-", " ").toUpperCase()))));
+          list(artists.map(a => action(a === "dro" ? "DRØ" : a.replace("-", " ").toUpperCase()))));
       } else if (c === "DIR") {
         out.append(el("div", "dir-head", "Volume in drive A is FLOPPY DISKO"),
           el("ul", "dos-links dos-directory", [

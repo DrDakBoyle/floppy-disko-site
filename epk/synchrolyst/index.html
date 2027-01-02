@@ -112,6 +112,10 @@ h3:first-child{margin-top:8px}
 .posters > picture > img{height:clamp(260px,32vw,360px)}
 .next > picture{display:block;width:100%}
 .next picture > img{height:auto}
+#tech-rider[hidden]{display:none!important}
+#tech-rider .btn{white-space:normal;max-width:100%;padding:10px 20px;line-height:1.3}
+[data-epk-hidden],main [hidden],.links a[hidden]{display:none!important}
+main > .row[data-epk-first]{border-top:0}
 </style>
 </head>
 <body>
@@ -131,11 +135,12 @@ h3:first-child{margin-top:8px}
       <li><a href="/epk/synchrolyst/" aria-current="page">Synchrolyst</a></li>
       <li><a href="/epk/dan-tender/">Dan Tender</a></li>
       <li><a href="/epk/lumonics/">Lumonics</a></li>
+      <li><a href="/epk/dro/">DRØ</a></li>
       </ul>
     </div>
   </details>
   <div class="links">
-    <a href="#next-up" data-t="nextNav">Next Up</a>
+    <a href="#next-up" data-t="nextNav" hidden data-epk-hidden>Next Up</a>
     <a href="#shows" data-t="shows">Shows</a>
     <a href="#mixes" data-t="mixes">Mixes</a>
     <a href="#photos" data-t="photos">Photos</a>
@@ -160,7 +165,7 @@ h3:first-child{margin-top:8px}
 </div></div>
 
 <main class="in">
-  <section class="row" id="next-up" data-expires="2027-01-01">
+  <section class="row" id="next-up" data-expires="2027-01-01" hidden data-epk-hidden>
     <h2 data-t="nextTitle">Next Up</h2>
     <div>
       <div class="next" id="next">
@@ -234,6 +239,11 @@ h3:first-child{margin-top:8px}
       <p data-t="a4">Beyond the booth, Carlos is a co-founder and board member of Cosmic Creatures Collective and fronts the Houston rock cover band Cover Your Ears — different rooms, same goal: a floor full of people who didn’t plan to dance.</p>
       <div class="logos"><img class="motto" src="images/synchrolyst-mark.png" width="340" height="284" alt="Synchrolyst mark"><img class="fd" src="images/floppy-disko-lockup.png" width="635" height="227" alt="Floppy Disko: Keep it floppy, never sloppy"></div>
     </div>
+  </section>
+  <!-- Tech Rider: when epk/floppy-tech-rider.pdf exists, rename data-rider-pending to data-rider and point it at the PDF one folder up, on every artist page. -->
+  <section class="row" id="tech-rider" data-rider-pending="floppy-tech-rider.pdf" hidden>
+    <h2 data-rider-title>Tech Rider</h2>
+    <div><a class="btn" target="_blank" rel="noopener" data-rider-link>Download Floppy Disko Tech Rider (PDF)</a></div>
   </section>
 </main>
 
@@ -332,5 +342,30 @@ document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListen
   check();
 })();
 </script>
+<script>
+(() => {
+  document.querySelectorAll('[data-rider]').forEach(async slot => {
+    const url = new URL(slot.dataset.rider, document.baseURI);
+    const link = slot.querySelector('[data-rider-link]');
+    const title = slot.querySelector('[data-rider-title]');
+    try {
+      if (!/^https?:$/.test(location.protocol)) return;
+      const r = await fetch(url.href, {method:'HEAD', cache:'no-cache'});
+      const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!r.ok || type !== 'application/pdf') return;
+      const translate = () => {
+        const es = document.documentElement.lang === 'es';
+        title.textContent = es ? 'Rider técnico' : 'Tech Rider';
+        link.textContent = es ? 'Descargar rider técnico de Floppy Disko (PDF)' : 'Download Floppy Disko Tech Rider (PDF)';
+      };
+      translate();
+      new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+      link.href = url.href;
+      slot.hidden = false;
+    } catch (e) { /* Keep the rider hidden if the file cannot be checked. */ }
+  });
+})();
+</script>
+<script src="../epk-empty.js"></script>
 </body>
 </html>

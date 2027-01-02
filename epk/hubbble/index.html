@@ -107,6 +107,10 @@ h3:first-child{margin-top:0}
 .posters > picture > img{height:clamp(220px,30vw,310px)}
 .next > picture{display:block;width:100%}
 .next picture > img{height:auto}
+#tech-rider[hidden]{display:none!important}
+#tech-rider .btn{white-space:normal;max-width:100%;padding:10px 20px;line-height:1.3}
+[data-epk-hidden],main [hidden],.links a[hidden]{display:none!important}
+main > .row[data-epk-first]{border-top:0}
 </style>
 </head>
 <body id="top">
@@ -126,6 +130,7 @@ h3:first-child{margin-top:0}
       <li><a href="/epk/synchrolyst/">Synchrolyst</a></li>
       <li><a href="/epk/dan-tender/">Dan Tender</a></li>
       <li><a href="/epk/lumonics/">Lumonics</a></li>
+      <li><a href="/epk/dro/">DRØ</a></li>
       </ul>
     </div>
   </details>
@@ -205,6 +210,11 @@ h3:first-child{margin-top:0}
       <img class="motto" src="images/floppy-disko-lockup.png" alt="Floppy Disko">
     </div>
   </section>
+  <!-- Tech Rider: when epk/floppy-tech-rider.pdf exists, rename data-rider-pending to data-rider and point it at the PDF one folder up, on every artist page. -->
+  <section class="row" id="tech-rider" data-rider-pending="floppy-tech-rider.pdf" hidden>
+    <h2 data-rider-title>Tech Rider</h2>
+    <div><a class="btn" target="_blank" rel="noopener" data-rider-link>Download Floppy Disko Tech Rider (PDF)</a></div>
+  </section>
 </main>
 
 <footer class="night" id="booking"><div class="in row book">
@@ -276,5 +286,30 @@ document.querySelectorAll('a[href="#top"],.links a').forEach(a=>a.addEventListen
   menu.querySelectorAll('a[aria-current="page"]').forEach(a => a.addEventListener('click', () => { menu.open = false; }));
 })();
 </script>
+<script>
+(() => {
+  document.querySelectorAll('[data-rider]').forEach(async slot => {
+    const url = new URL(slot.dataset.rider, document.baseURI);
+    const link = slot.querySelector('[data-rider-link]');
+    const title = slot.querySelector('[data-rider-title]');
+    try {
+      if (!/^https?:$/.test(location.protocol)) return;
+      const r = await fetch(url.href, {method:'HEAD', cache:'no-cache'});
+      const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!r.ok || type !== 'application/pdf') return;
+      const translate = () => {
+        const es = document.documentElement.lang === 'es';
+        title.textContent = es ? 'Rider técnico' : 'Tech Rider';
+        link.textContent = es ? 'Descargar rider técnico de Floppy Disko (PDF)' : 'Download Floppy Disko Tech Rider (PDF)';
+      };
+      translate();
+      new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+      link.href = url.href;
+      slot.hidden = false;
+    } catch (e) { /* Keep the rider hidden if the file cannot be checked. */ }
+  });
+})();
+</script>
+<script src="../epk-empty.js"></script>
 </body>
 </html>
